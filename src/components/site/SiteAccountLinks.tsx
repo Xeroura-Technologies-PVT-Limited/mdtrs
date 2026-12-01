@@ -6,6 +6,16 @@ import { portalLogins } from "@/lib/portal-roles";
 import { workspacePath } from "@/lib/portal-routes";
 import { SiteLink } from "./SiteLink";
 
+export const doctorRegistrationLink = { href: "/register/doctor", label: "Doctor registration" };
+export const adminPortalLink = { href: "/admin", label: "Admin portal" };
+
+export const guestAccountLinks = [
+  ...portalLogins.map(({ href, label }) => ({ href, label: `${label} login` })),
+  { href: "/register", label: "Patient registration" },
+  doctorRegistrationLink,
+  { href: "/login/admin", label: "Admin login" },
+];
+
 const actions = {
   intake: { href: workspacePath({ role: "patient", section: "intake" }), label: "Update my intake" },
   reports: { href: workspacePath({ role: "patient", section: "reports" }), label: "Open my medical reports" },
@@ -41,8 +51,9 @@ export function ContactPortalCard() {
 }
 
 export function FooterPortalLinks() {
-  const { user, role } = usePortalSession();
-  if (!user) return portalLogins.map(({ href, label }) => <li key={href}><SiteLink href={href}>{label} login</SiteLink></li>);
+  const { user, role, isAdmin } = usePortalSession();
+  if (!user) return guestAccountLinks.map(({ href, label }) => <li key={href}><SiteLink href={href}>{label}</SiteLink></li>);
+  if (isAdmin) return <li><SiteLink href={adminPortalLink.href}>{adminPortalLink.label}</SiteLink></li>;
   if (!role) return <li><SiteLink href="/portal">Open my portal</SiteLink></li>;
   return <li><SiteLink href={workspacePath({ role, section: "overview" })}>{role === "doctor" ? "Doctor portal" : "Patient portal"}</SiteLink></li>;
 }

@@ -1,11 +1,12 @@
 import { HospitalArrival } from "./HospitalArrival";
+import { HospitalDirectory } from "./HospitalDirectory";
 
 const standards = [
   { name: "NABH", title: "National standard", legend: "NATIONAL ACCREDITATION BOARD FOR HOSPITALS · INDIA · ", copy: "India's national hospital accreditation for patient safety and quality." },
   { name: "JCI", title: "International standard", legend: "JOINT COMMISSION INTERNATIONAL · GLOBAL STANDARD · ", copy: "Joint Commission International, recognised by guests and insurers worldwide." },
 ];
 
-export function Hospitals({ contactHref = "#contact", showArrival = false }: { contactHref?: string; showArrival?: boolean }) {
+export function Hospitals({ page = 1, contactHref = "#contact", showArrival = false }: { page?: number; contactHref?: string; showArrival?: boolean }) {
   return (
     <section id="hospitals" className="atlas-hospitals" aria-labelledby="hospitals-title">
       <div className="wrap">
@@ -31,11 +32,7 @@ export function Hospitals({ contactHref = "#contact", showArrival = false }: { c
             </article>
           ))}
         </div>
-        <div className="sample-profiles">
-          {["NABH · JCI", "NABH", "Wellness"].map((type) => (
-            <a className="sample-profile" href={contactHref} key={type}><span className="atlas-meta">Sample profile · {type}</span><strong>{type === "Wellness" ? "Wellness partner" : "Partner hospital"}</strong><span aria-hidden="true">↗</span></a>
-          ))}
-        </div>
+        <HospitalDirectory page={page} contactHref={contactHref} />
       </div>
     </section>
   );

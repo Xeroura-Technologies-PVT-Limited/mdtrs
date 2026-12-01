@@ -5,7 +5,7 @@ enabled = false
 
 [auth]
 site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/portal", "http://127.0.0.1:3000/portal"]
+additional_redirect_urls = ["http://localhost:3000/portal", "http://127.0.0.1:3000/portal", "http://localhost:3000/register/doctor", "http://127.0.0.1:3000/register/doctor"]
 
 [auth.email]
 enable_confirmations = true

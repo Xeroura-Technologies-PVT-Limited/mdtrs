@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "db:migrate": "node scripts/flyway/migrate.mjs",
-    "lint": "next lint",
+    "db:seed": "node scripts/seed-local.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "node scripts/test-e2e.mjs",
+    "lint": "eslint src scripts test",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -17,16 +20,23 @@
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
   },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.23"
+    }
+  },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
     "@eslint/eslintrc": "^3.2.0",
     "@types/node": "^22.19.17",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "eslint": "^9.39.4",
     "eslint-config-next": "15.5.15",
+    "playwright": "^1.63.0",
     "typescript": "^5.9.3"
   },
   "engines": {
-    "node": ">=18.18"
+    "node": ">=22.13"
   }
 }
