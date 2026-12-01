@@ -202,7 +202,7 @@ select public.decline_doctor_registration(user_id, '<reason visible to the appli
 
 Both commands lock the pending submission you reviewed. If the command returns zero rows, reload the request and check its latest status and submission time. The applicant can sign in at `/register/doctor`, read the private reason and resubmit corrected details. The request returns to `pending` with an updated submission time and the previous reason is cleared.
 
-After approval, the doctor can sign in at `/login/doctor`. Assign each patient under their care using the corresponding user IDs.
+After approval, the doctor can sign in at `/login/doctor`. A portal administrator assigns patients at `/admin/assignments`: choose the doctor, search for the patient and select **Assign** or **Remove**. Without the admin portal, assign each patient under their care in the SQL Editor using the corresponding user IDs.
 
 ```sql
 insert into public.doctor_patient_assignments (doctor_id, patient_id)

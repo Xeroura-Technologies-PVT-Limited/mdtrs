@@ -6,7 +6,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { SiteLink } from "@/components/site/SiteLink";
 import { carePhotos } from "@/lib/care-photos";
 import { usePortalSession } from "./PortalSession";
-import { usePortalRead } from "./workspace-data";
+import { AdminAssignments } from "./AdminAssignments";
+import { readRpc, usePortalRead } from "./workspace-data";
 import access from "./access.module.css";
 import workspace from "./workspace.module.css";
 import styles from "./admin.module.css";
@@ -23,7 +24,13 @@ type Application = {
 type Decision = "approve" | "decline";
 const pageSize = 8;
 
-export function AdminPortal({ login = false }: { login?: boolean }) {
+const adminTabs = [
+  { section: "applications", href: "/admin", label: "Doctor applications" },
+  { section: "assignments", href: "/admin/assignments", label: "Assign patients" },
+] as const;
+type AdminSection = (typeof adminTabs)[number]["section"];
+
+export function AdminPortal({ login = false, section = "applications" }: { login?: boolean; section?: AdminSection }) {
   const session = usePortalSession();
   const { user, client, isAdmin, adminLoading } = session;
   const router = useRouter();
@@ -52,10 +59,16 @@ export function AdminPortal({ login = false }: { login?: boolean }) {
   } else {
     content = <>
       <header className={access.accountHeader}>
-        <div><h1>Doctor applications</h1><p>Signed in as <strong>{user.email}</strong></p></div>
+        <div><h1>Admin portal</h1><p>Signed in as <strong>{user.email}</strong></p></div>
         <SignOut />
       </header>
-      <ApplicationQueue key={user.id} client={client} adminId={user.id} />
+      <nav className={access.workspaceNav} aria-label="Admin sections">
+        {adminTabs.map(tab => <SiteLink key={tab.section} href={tab.href}
+          aria-current={tab.section === section ? "page" : undefined}>{tab.label}</SiteLink>)}
+      </nav>
+      {section === "assignments"
+        ? <AdminAssignments key={user.id} client={client} />
+        : <ApplicationQueue key={user.id} client={client} adminId={user.id} />}
     </>;
   }
   return <div className={access.page}><div className={access.wrap}>{content}</div></div>;
@@ -125,9 +138,9 @@ function AdminLogin({ client }: { client: SupabaseClient | null }) {
 function ApplicationQueue({ client, adminId }: { client: SupabaseClient; adminId: string }) {
   const [page, setPage] = useState(0);
   const [notice, setNotice] = useState("");
-  const read = useCallback((signal: AbortSignal) => client.rpc("list_pending_doctor_registrations", {
+  const read = useCallback((signal: AbortSignal) => readRpc<Application[]>(client, "list_pending_doctor_registrations", {
     p_limit: pageSize + 1, p_offset: page * pageSize,
-  }).abortSignal(signal).returns<Application[]>(), [client, page]);
+  }, signal), [client, page]);
   const { state, refresh } = usePortalRead(read);
   const rows = state.status === "ready" ? state.data ?? [] : [];
   return <section className={workspace.stack} aria-labelledby="queue-heading">

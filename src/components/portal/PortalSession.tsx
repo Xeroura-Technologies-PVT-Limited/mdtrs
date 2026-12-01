@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { getAccountName } from "@/lib/portal-identity";
 import { portalLogins, type PortalRole } from "@/lib/portal-roles";
-import { usePortalRead } from "./workspace-data";
+import { readRpc, usePortalRead } from "./workspace-data";
 
 type Session = {
   client: SupabaseClient | null;
@@ -84,7 +84,7 @@ export function PortalSessionProvider({ children }: { children: ReactNode }) {
 
   const readAdmin = useCallback(async (signal: AbortSignal) => {
     if (!client || !userId) return { data: false, error: null };
-    return client.rpc("is_portal_admin").abortSignal(signal).returns<boolean>();
+    return readRpc<boolean>(client, "is_portal_admin", {}, signal);
   }, [client, userId]);
   const admin = usePortalRead(readAdmin);
 

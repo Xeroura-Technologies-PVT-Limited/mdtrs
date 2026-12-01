@@ -54,3 +54,8 @@ export function displayDate(value: string) {
   const date = new Date(value.length === 10 ? value + "T00:00:00" : value);
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
+
+/** Read a Postgres function result. The untyped client cannot infer RPC result shapes. */
+export function readRpc<T>(client: SupabaseClient, fn: string, args: Record<string, unknown>, signal: AbortSignal) {
+  return client.rpc(fn, args).abortSignal(signal) as unknown as PromiseLike<Result<T>>;
+}

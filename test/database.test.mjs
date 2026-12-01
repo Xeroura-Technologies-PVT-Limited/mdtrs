@@ -369,3 +369,56 @@ test("admin review declines with a private reason and never acts on a replaced s
   await asUser(second);
   assert.equal(await scalar(role, [second]), "doctor");
 });
+
+const listDoctors = "select * from public.admin_list_doctors()";
+const listPatients = "select * from public.admin_list_patients($1, $2, $3, $4, $5)";
+const setAssignment = "select public.admin_set_patient_assignment($1, $2, $3)";
+
+test("administrators assign and remove patients for approved doctors only", async () => {
+  const fourth = "00000000-0000-4000-8000-000000000004";
+  const fifth = "00000000-0000-4000-8000-000000000005";
+  await addUser(first, { full_name: "Admin" });
+  await addUser(second, doctor);
+  await addUser(third, { full_name: "Asha Patient" });
+  await addUser(fourth, doctor);
+  await addUser(fifth, { full_name: "Bala Patient" });
+  await db.query(approve, [second]);
+  await db.query("insert into private.portal_admins values ($1)", [first]);
+
+  for (const id of [second, third]) {
+    await asUser(id);
+    await expectError(() => db.query(listDoctors), "42501");
+    await expectError(() => db.query(listPatients, [second, "", false, 10, 0]), "42501");
+    await expectError(() => db.query(setAssignment, [second, third, true]), "42501");
+    await expectError(() => db.query("insert into public.doctor_patient_assignments (doctor_id, patient_id) values ($1, $2)", [second, third]), "42501");
+  }
+
+  await asUser(first);
+  assert.deepEqual((await db.query(listDoctors)).rows, [
+    { user_id: second, full_name: doctor.full_name, email: second + "@example.test", patient_count: 0 },
+  ]);
+  // The admin and the applicant with a pending doctor review are not offered as patients.
+  const patients = (await db.query(listPatients, [second, "", false, 10, 0])).rows;
+  assert.deepEqual(patients.map(row => [row.user_id, row.full_name, row.assigned, row.has_intake]),
+    [[third, "Asha Patient", false, false], [fifth, "Bala Patient", false, false]]);
+  for (const params of [[null, "", false, 10, 0], [second, "", false, 0, 0], [second, "", false, 10, -1]]) {
+    await expectError(() => db.query(listPatients, params), "22023");
+  }
+
+  await expectError(() => db.query(setAssignment, [third, fifth, true]), "P0002");
+  await expectError(() => db.query(setAssignment, [second, second, true]), "P0002");
+  await expectError(() => db.query(setAssignment, [second, first, true]), "P0001");
+  await expectError(() => db.query(setAssignment, [second, fourth, true]), "P0001");
+  await db.query(setAssignment, [second, fifth, true]);
+  await db.query(setAssignment, [second, fifth, true]);
+  assert.deepEqual((await db.query(listPatients, [second, "", true, 10, 0])).rows.map(row => row.user_id), [fifth]);
+  assert.deepEqual((await db.query(listPatients, [second, "ASHA", false, 10, 0])).rows.map(row => row.user_id), [third]);
+  assert.equal((await db.query(listDoctors)).rows[0].patient_count, 1);
+
+  await asUser(second);
+  assert.deepEqual((await db.query("select patient_id from public.doctor_patient_assignments")).rows, [{ patient_id: fifth }]);
+
+  await asUser(first);
+  await db.query(setAssignment, [second, fifth, false]);
+  assert.deepEqual((await db.query(listPatients, [second, "", true, 10, 0])).rows, []);
+});
