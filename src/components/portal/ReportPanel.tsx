@@ -12,7 +12,7 @@ const CONTENT_TYPES: Record<string, string> = { pdf: "application/pdf", jpg: "im
 
 type Pending = { file: File; leaf: string; contentType: string };
 type Report = { id: string; name: string; created_at: string };
-type Props = { client: SupabaseClient; patientId: string; allowUpload?: boolean };
+type Props = { client: SupabaseClient; patientId: string; allowUpload?: boolean; allowRemove?: boolean };
 
 function prepareFile(file: File): Pending {
   const dot = file.name.lastIndexOf(".");
@@ -35,11 +35,13 @@ function originalName(leaf: string) {
   return divider < 0 ? leaf : leaf.slice(divider + 2);
 }
 
-export function ReportPanel({ client, patientId, allowUpload = false }: Props) {
+export function ReportPanel({ client, patientId, allowUpload = false, allowRemove = false }: Props) {
   const [page, setPage] = useState(0);
   const [pending, setPending] = useState<Pending[]>([]);
   const [uploading, setUploading] = useState(false);
   const [download, setDownload] = useState("");
+  const [removeId, setRemoveId] = useState("");
+  const [removing, setRemoving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const mounted = useRef(false);
@@ -127,6 +129,25 @@ export function ReportPanel({ client, patientId, allowUpload = false }: Props) {
     }
   }
 
+  async function removeReport(report: Report) {
+    if (removing) return;
+    setRemoving(true);
+    setError("");
+    setNotice("");
+    try {
+      const { error } = await client.storage.from(BUCKET).remove([patientId + "/" + report.name]);
+      if (error) throw error;
+      setRemoveId("");
+      setPage(0);
+      setNotice("Report removed.");
+      refresh();
+    } catch {
+      setError("This report could not be removed. Try again.");
+    } finally {
+      setRemoving(false);
+    }
+  }
+
   const reports = state.status === "ready" ? state.data ?? [] : [];
   return (
     <section className={styles.panel} aria-labelledby="reports-heading">
@@ -153,10 +174,14 @@ export function ReportPanel({ client, patientId, allowUpload = false }: Props) {
         ? <ul className={styles.list}>{reports.slice(0, PAGE_SIZE).map(report => (
             <li key={report.id}>
               <div><strong>{originalName(report.name)}</strong><span className={styles.meta}>Attached {displayDate(report.created_at)}</span></div>
-              <button type="button" className={styles.textButton} onClick={() => downloadReport(report)}
+              <div className={styles.actions}><button type="button" className={styles.textButton} onClick={() => downloadReport(report)}
                 aria-label={"Download " + originalName(report.name)} disabled={Boolean(download)}>
                 {download === report.id ? "Downloading…" : "Download"}
               </button>
+              {allowRemove && (removeId === report.id ? <>
+                <button type="button" className={styles.textButton} disabled={removing} onClick={() => removeReport(report)}>Confirm removal</button>
+                <button type="button" className={styles.textButton} disabled={removing} onClick={() => setRemoveId("")}>Cancel</button>
+              </> : <button type="button" className={styles.textButton} disabled={removing} aria-label={"Remove " + originalName(report.name)} onClick={() => setRemoveId(report.id)}>Remove</button>)}</div>
             </li>
           ))}</ul>
         : <p className={styles.empty}>{page ? "No more reports." : "No reports attached yet."}</p>)}

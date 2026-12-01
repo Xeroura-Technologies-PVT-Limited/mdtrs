@@ -10,6 +10,7 @@ import { SiteLink } from "@/components/site/SiteLink";
 import { loginDestination, workspaceLinks, workspacePath, type WorkspacePage } from "@/lib/portal-routes";
 import { AccountForm } from "./AccountForm";
 import { DoctorWorkspace } from "./DoctorWorkspace";
+import { DoctorApplication } from "./DoctorApplication";
 import { PatientWorkspace } from "./PatientWorkspace";
 import { usePortalSession } from "./PortalSession";
 import { ProfileNameForm } from "./ProfileNameForm";
@@ -21,18 +22,20 @@ export function PortalFromQuery() {
   return <PortalAccess selectedRole={selectedRole} />;
 }
 
-function PortalRedirect({ role, loginFor }: { role: PortalRole; loginFor?: string }) {
+function PortalRedirect({ role, loginFor, href }: { role: PortalRole; loginFor?: string; href?: string }) {
   const router = useRouter();
   useEffect(() => {
     const destination = loginFor
       ? `/login/${role}?next=${encodeURIComponent(loginFor)}`
       : loginDestination(role, new URLSearchParams(window.location.search).get("next"));
-    router.replace(destination);
-  }, [router, role, loginFor]);
+    router.replace(href ?? destination);
+  }, [router, role, loginFor, href]);
   return <p role="status">{loginFor ? "Opening your login page…" : "Opening your workspace…"}</p>;
 }
 
-export function PortalAccess({ selectedRole, page }: { selectedRole: PortalRole | null; page?: WorkspacePage }) {
+export function PortalAccess({ selectedRole, page, registration }: {
+  selectedRole: PortalRole | null; page?: WorkspacePage; registration?: PortalRole;
+}) {
   const session = usePortalSession();
   const { client, user, role } = session;
   let content;
@@ -40,7 +43,7 @@ export function PortalAccess({ selectedRole, page }: { selectedRole: PortalRole 
     content = <p role="status">Opening the care portal…</p>;
   } else if (!user || !client) {
     content = page ? <PortalRedirect role={page.role} loginFor={workspacePath(page)} />
-      : <AccountForm client={client} role={selectedRole} linkError={session.linkError} />;
+      : <AccountForm client={client} role={registration ?? selectedRole} registration={!!registration} linkError={session.linkError} />;
   } else if (session.choosePassword) {
     content = <ChoosePassword client={client} onSaved={session.passwordSaved} />;
   } else if (!role) {
@@ -51,6 +54,10 @@ export function PortalAccess({ selectedRole, page }: { selectedRole: PortalRole 
           <button type="button" className="btn btn-ghost" onClick={session.refreshRole}>Try again</button>
           <SignOutButton />
         </section>;
+  } else if (registration === "doctor" && role === "patient") {
+    content = <DoctorApplication key={user.id} client={client} userId={user.id} email={user.email} name={session.name} />;
+  } else if (!page && selectedRole === "doctor" && role === "patient") {
+    content = <PortalRedirect role={role} href="/register/doctor" />;
   } else if (selectedRole && selectedRole !== role) {
     content = <section className={styles.card} aria-labelledby="account-portal-heading">
       <h1 id="account-portal-heading">Choose your portal</h1>

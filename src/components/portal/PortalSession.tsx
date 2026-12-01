@@ -12,6 +12,9 @@ type Session = {
   role: PortalRole | null;
   roleLoading: boolean;
   refreshRole: () => void;
+  isAdmin: boolean | null;
+  adminLoading: boolean;
+  refreshAdmin: () => void;
   name: string;
   rememberIntakeName: (name: string) => void;
   choosePassword: boolean;
@@ -79,6 +82,12 @@ export function PortalSessionProvider({ children }: { children: ReactNode }) {
   const storedRole = profile.state.status === "ready" ? profile.state.data?.role : null;
   const role = portalLogins.find(login => login.role === storedRole)?.role ?? null;
 
+  const readAdmin = useCallback(async (signal: AbortSignal) => {
+    if (!client || !userId) return { data: false, error: null };
+    return client.rpc("is_portal_admin").abortSignal(signal).returns<boolean>();
+  }, [client, userId]);
+  const admin = usePortalRead(readAdmin);
+
   // Older patients may have provided their name only on the original intake form.
   const readLegacyName = useCallback(async (signal: AbortSignal) => {
     if (!client || !userId || role !== "patient" || accountName) return { data: null, error: null };
@@ -107,6 +116,8 @@ export function PortalSessionProvider({ children }: { children: ReactNode }) {
 
   return <SessionContext.Provider value={{
     client, user, role, roleLoading: profile.state.status === "loading", refreshRole: profile.refresh,
+    isAdmin: admin.state.status === "ready" ? admin.state.data : null,
+    adminLoading: admin.state.status === "loading", refreshAdmin: admin.refresh,
     name: accountName || intakeName || "",
     rememberIntakeName: name => { if (userId) setSavedIntakeName({ id: userId, name }); },
     choosePassword: !!userId && passwordUser === userId, passwordSaved: () => setPasswordUser(""),

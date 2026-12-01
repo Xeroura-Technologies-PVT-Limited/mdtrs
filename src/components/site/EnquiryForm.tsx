@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SITE } from "@/lib/site";
 import { usePortalSession } from "@/components/portal/PortalSession";
-
-const CARE = ["Not sure yet", "Medical", "Surgical", "Dental", "Rehabilitation", "Longevity", "Holistic health", "Second opinion"];
+import { attachmentError, careOptions, maxAttachmentMiB, reportAccept } from "@/lib/enquiry.mjs";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -17,6 +16,9 @@ type EnquiryProps = {
 
 export function EnquiryForm(props: EnquiryProps) {
   const { user, role, name } = usePortalSession();
+  // Wait for the first session before mounting editable fields. Resolving a
+  // signed-in user would otherwise replace a partially filled guest form.
+  if (user === undefined) return <p role="status">Opening the enquiry form…</p>;
   return <QuoteForm key={user?.id ?? "guest"} {...props}
     patientName={role === "patient" ? name : ""}
     patientEmail={role === "patient" ? user?.email : undefined} />;
@@ -27,6 +29,7 @@ function QuoteForm({
 }: EnquiryProps & { patientName: string; patientEmail?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
+  const submission = useRef("");
   const id = (k: string) => `${idPrefix}-${k}`;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -40,12 +43,16 @@ function QuoteForm({
     if (!String(data.get("phone") || "").trim()) miss.push("a phone number");
     if (miss.length) return setError(`Please add ${miss.join(", ")} so we can reach you.`);
     if (!data.get("consent")) return setError("Please tick the consent box so we can contact you.");
+    const files = data.getAll("files").filter((file): file is File => typeof file !== "string" && Boolean(file.name || file.size));
+    const fileError = attachmentError(files);
+    if (fileError) return setError(fileError);
     setError(null);
     setStatus("sending");
     try {
-      const res = await fetch("/api/enquiry", { method: "POST", body: data });
+      submission.current ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
+      const res = await fetch("/api/enquiry", { method: "POST", body: data, headers: { "Idempotency-Key": submission.current } });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || "Something went wrong.");
+      if (!res.ok || !body.ok || (!body.saved && !body.delivered)) throw new Error(body.error || "We couldn't confirm receipt of your enquiry.");
       setStatus("sent");
       form.reset();
     } catch (err) {
@@ -78,7 +85,7 @@ function QuoteForm({
   }
 
   return (
-    <form className="form" aria-busy={status === "sending"} noValidate onSubmit={onSubmit}>
+    <form className="form" aria-busy={status === "sending"} onSubmit={onSubmit}>
       <fieldset className="field">
         <legend>I am</legend>
         <div className="seg">
@@ -93,22 +100,22 @@ function QuoteForm({
       <div className="two">
         <div className="field">
           <label htmlFor={id("name")}>Full name</label>
-          <input id={id("name")} name="name" autoComplete="name" defaultValue={patientName} required />
+          <input id={id("name")} name="name" autoComplete="name" defaultValue={patientName} maxLength={120} required />
         </div>
         <div className="field">
           <label htmlFor={id("country")}>Country</label>
-          <input id={id("country")} name="country" autoComplete="country-name" placeholder="e.g. Kenya" required />
+          <input id={id("country")} name="country" autoComplete="country-name" placeholder="e.g. Kenya" maxLength={80} required />
         </div>
       </div>
       <div className="two">
         <div className="field">
           <label htmlFor={id("phone")}>Phone or WhatsApp</label>
-          <input id={id("phone")} name="phone" type="tel" autoComplete="tel" placeholder="+254 …" required />
+          <input id={id("phone")} name="phone" type="tel" autoComplete="tel" placeholder="+254 …" maxLength={40} required />
         </div>
         <div className="field">
           <label htmlFor={id("care")}>Care needed</label>
-          <select id={id("care")} name="care" defaultValue={defaultCare && CARE.includes(defaultCare) ? defaultCare : CARE[0]}>
-            {CARE.map((c) => (
+          <select id={id("care")} name="care" defaultValue={defaultCare && careOptions.includes(defaultCare) ? defaultCare : careOptions[0]}>
+            {careOptions.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>
@@ -116,15 +123,15 @@ function QuoteForm({
       </div>
       <div className="field">
         <label htmlFor={id("email")}>Email (optional)</label>
-        <input id={id("email")} name="email" type="email" autoComplete="email" defaultValue={patientEmail} />
+        <input id={id("email")} name="email" type="email" autoComplete="email" defaultValue={patientEmail} maxLength={160} />
       </div>
       <div className="field">
         <label htmlFor={id("msg")}>About the condition</label>
-        <textarea id={id("msg")} name="message" rows={3} placeholder="Diagnosis, current treatment, when you hope to travel" />
+        <textarea id={id("msg")} name="message" rows={3} maxLength={4000} placeholder="Diagnosis, current treatment, when you hope to travel" />
       </div>
       <div className="field">
-        <label htmlFor={id("files")}>Medical reports (optional, up to 10 MB)</label>
-        <input id={id("files")} name="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx" />
+        <label htmlFor={id("files")}>Medical reports (optional, up to 5 files and {maxAttachmentMiB} MiB total)</label>
+        <input id={id("files")} name="files" type="file" multiple accept={reportAccept} />
       </div>
       <label className="consent">
         <input type="checkbox" name="consent" value="yes" required /> I agree that Medtours may contact me about this enquiry and keep my details securely, as described in the privacy notice.

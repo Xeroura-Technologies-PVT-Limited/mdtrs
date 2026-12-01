@@ -32,19 +32,13 @@ export function PatientWorkspace({ client, userId, section, initialName, onNameS
   );
   const intake = state.data;
   if (section === "intake") {
-    return <IntakeForm client={client} userId={userId} intake={intake} initialName={initialName} onNameSaved={onNameSaved} />;
+    return <IntakeForm client={client} userId={userId} intake={intake} initialName={initialName} onNameSaved={onNameSaved} onRemoved={refresh} />;
   }
   if (section === "reports") {
-    if (intake) return <ReportPanel client={client} patientId={userId} allowUpload />;
-    return (
-      <section className={styles.panel} aria-labelledby="reports-heading">
-        <header className={styles.sectionHeader}>
-          <h2 id="reports-heading">Medical reports</h2>
-          <p>Save your intake details before attaching reports for your assigned doctor.</p>
-        </header>
-        <div className={styles.actions}><Link className="btn btn-solid" href={intakePath}>Complete your intake</Link></div>
-      </section>
-    );
+    return <div className={styles.stack}>
+      {!intake && <p>To attach reports, <Link href={intakePath}>complete your intake</Link>.</p>}
+      <ReportPanel client={client} patientId={userId} allowUpload={!!intake} allowRemove />
+    </div>;
   }
   return (
     <div className={styles.columns}>
@@ -82,15 +76,32 @@ function LatestReport({ client, patientId }: { client: SupabaseClient; patientId
   return <p>{state.data ? "Most recent report attached " + displayDate(state.data) : "No reports attached yet."}</p>;
 }
 
-type IntakeFormProps = Pick<PatientWorkspaceProps, "client" | "userId" | "onNameSaved" | "initialName"> & { intake: Intake | null };
+type IntakeFormProps = Pick<PatientWorkspaceProps, "client" | "userId" | "onNameSaved" | "initialName"> & { intake: Intake | null; onRemoved: () => void };
 
-function IntakeForm({ client, userId, intake, initialName, onNameSaved }: IntakeFormProps) {
+function IntakeForm({ client, userId, intake, initialName, onNameSaved, onRemoved }: IntakeFormProps) {
   const [lastSaved, setLastSaved] = useState(intake?.updated_at);
   const [saving, setSaving] = useState(false);
+  const [confirmRemoval, setConfirmRemoval] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const now = new Date();
   const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+
+  async function removeIntake() {
+    if (saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      const { error } = await client.from("patient_intakes").delete().eq("patient_id", userId);
+      if (error) throw error;
+      onNameSaved?.("");
+      onRemoved();
+    } catch {
+      setError("Your intake could not be removed. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -161,8 +172,16 @@ function IntakeForm({ client, userId, intake, initialName, onNameSaved }: Intake
           {lastSaved && <>
             <Link className="btn btn-ghost" href={reportsPath}>Go to medical reports</Link>
             <span className={styles.meta}>Last saved {displayDate(lastSaved)}</span>
+            {!confirmRemoval && <button type="button" className={styles.textButton} disabled={saving} onClick={() => setConfirmRemoval(true)}>Remove intake</button>}
           </>}
         </div>
+        {confirmRemoval && <div>
+          <p>Remove your saved intake? Your files stay in My reports. Your doctor can view them again when you save a new intake.</p>
+          <div className={styles.actions}>
+            <button type="button" className="btn btn-ghost" disabled={saving} onClick={removeIntake}>Confirm intake removal</button>
+            <button type="button" className={styles.textButton} disabled={saving} onClick={() => setConfirmRemoval(false)}>Cancel</button>
+          </div>
+        </div>}
         {message && <p role="status">{message}</p>}
         {error && <p className={styles.error} role="alert">{error}</p>}
       </form>

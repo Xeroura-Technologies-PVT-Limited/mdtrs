@@ -3,7 +3,7 @@
 import { SiteLink as Link } from "@/components/site/SiteLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { portalLogins } from "@/lib/portal-roles";
+import { adminPortalLink, doctorRegistrationLink, guestAccountLinks } from "./SiteAccountLinks";
 import { workspaceLinks } from "@/lib/portal-routes";
 import { roleSiteNavigation } from "@/lib/portal-site-links";
 import { usePortalSession } from "@/components/portal/PortalSession";
@@ -20,8 +20,8 @@ export function Header() {
   const pathname = usePathname();
   const account = usePortalSession();
   const accountLabel = account.name || account.user?.email || "My account";
-  const role = account.user && account.role;
-  const portal = role ? { href: `/portal/${role}`, label: role === "doctor" ? "Doctor portal" : "Patient portal" } : null;
+  const role = account.user && !account.isAdmin ? account.role : null;
+  const portal = account.isAdmin ? adminPortalLink : role ? { href: `/portal/${role}`, label: role === "doctor" ? "Doctor portal" : "Patient portal" } : null;
   const roleLinks = role ? roleSiteNavigation(role) : [];
   const otherPages = role ? sitePages.filter(page => !roleLinks.some(link => link.href === page.href)) : GUIDE_LINKS;
   const groups = role ? [
@@ -183,24 +183,26 @@ export function Header() {
               aria-controls="header-login-choices" aria-expanded={loginOpen}
               aria-label={account.user ? `Account menu for ${accountLabel}` : undefined}
               onClick={() => { setOpen(false); setLoginOpen(value => !value); }}>
-              {account.user ? <span className="account-label">{accountLabel}</span> : "Login"}
+              {account.user ? <span className="account-label">{accountLabel}</span> : "Login / Register"}
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
             </button>
             <nav id="header-login-choices" className={`drop-links login-choices${account.user ? " account-choices" : ""}`}
-              aria-label={account.user ? "Your account" : "Choose login"} hidden={!loginOpen}>
+              aria-label={account.user ? "Your account" : "Login or register"} hidden={!loginOpen}>
               {account.user ? <>
                 <div className="account-summary">
                   <strong>{accountLabel}</strong>
-                  {account.role && <span>{account.role === "doctor" ? "Doctor" : "Patient"}</span>}
+                  {account.isAdmin ? <span>Administrator</span> : role && <span>{role === "doctor" ? "Doctor" : "Patient"}</span>}
                 </div>
-                {(account.role ? workspaceLinks(account.role) : [{ href: "/portal", label: "Open portal" }]).map(({ href, label }) =>
+                {(account.isAdmin ? [adminPortalLink] : role ? workspaceLinks(role) : [{ href: "/portal", label: "Open portal" }]).map(({ href, label }) =>
                   <Link key={href} href={href} onClick={closeLogin}>{label}</Link>)}
+                {role === "patient" && <Link href={doctorRegistrationLink.href}
+                  aria-current={current(doctorRegistrationLink.href)} onClick={closeLogin}>{doctorRegistrationLink.label}</Link>}
                 <button type="button" disabled={account.signingOut} onClick={async () => {
                   if (await account.signOut()) closeLogin();
                 }}>{account.signingOut ? "Signing out…" : "Sign out"}</button>
                 {account.signOutError && <p role="alert">Couldn’t sign out. Try again.</p>}
-              </> : portalLogins.map(({ href, label }) => (
-                <Link key={href} href={href} onClick={closeLogin}>{label}</Link>
+              </> : guestAccountLinks.map(({ href, label }) => (
+                <Link key={href} href={href} aria-current={current(href)} onClick={closeLogin}>{label}</Link>
               ))}
             </nav>
           </div>
