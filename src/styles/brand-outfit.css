@@ -1,0 +1,22 @@
+:root { --f-display: var(--font-geometric), "Segoe UI", Arial, sans-serif; --mt-apricot: #f2a23a; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -.035em; line-height: 1; }
+:is(h1, h2, h3, .pm-hero-title, .pm-manifesto-text, .pm-close-title, blockquote, .pm-persona-line) em { font-style: normal !important; font-weight: 300 !important; }
+.pm h2 { font-weight: 600; letter-spacing: -.04em; line-height: .98; }
+.pm-hero-title { font-weight: 700; letter-spacing: -.06em; line-height: .88; }
+.pm-hero-title em { font-weight: 300 !important; }
+.pm-manifesto-text { font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+.pm-manifesto-text em { font-weight: 700 !important; }
+.pm-sign span { font-style: normal !important; font-weight: 600; font-size: 1.3rem; }
+.pm-stats b, .pm-card-body strong, .pm-card-cta strong, .pm-stage figcaption strong, .pm-steps-list strong, .pm-counter, .pm-steps strong { font-weight: 600; }
+.pm-marquee-set span { font-style: normal !important; font-weight: 700; }
+.qa .qt, .mobile-menu nav a { font-weight: 500; letter-spacing: -.02em; }
+.logo, :is(.hdr,.ft) .logo { --accent: var(--mt-apricot); gap: 8px; }
+.logo svg { width: 46px; height: 46px; }
+.logo b { font: 700 1.62rem/1 var(--f-display); letter-spacing: -.04em; }
+.logo b .logo-o { font-style: normal; color: var(--mt-apricot); }
+.logo small { font: 500 .62rem/1.2 var(--f-body); letter-spacing: .01em; text-transform: none; margin-top: 4px; }
+.logo .inks { stroke: var(--ink); }
+.founder-mark .inks { stroke: var(--paper); }
+.stage-mast .inks { stroke: var(--travel-paper); }
+.founder-mark { --accent: var(--mt-apricot); }
+.pm-quiet-hero .pm-line:nth-child(2) { font-style: normal !important; font-weight: 300; }

@@ -1,13 +1,34 @@
-/** Care Orbit mark: rounded cross, an orbit arc and a plane at its end.
+const WING =
+  "M110 68 Q152 64 196 24 Q178 76 110 84Z M110 89 Q148 88 184 58 Q166 100 110 104Z M110 109 Q140 110 170 90 Q154 122 110 121Z";
+const SNAKE_A = "M124 124 Q72 126 70 142 Q70 156 100 160 Q132 164 132 180 Q130 194 100 198 Q82 200 82 210 Q84 220 100 224";
+const SNAKE_B = "M76 124 Q128 126 130 142 Q130 156 100 160 Q68 164 68 180 Q70 194 100 198 Q118 200 118 210 Q116 220 100 224";
+
+/** Winged caduceus: three-feather wings, staff and two woven serpents.
  *  Colours come from CSS variables so the header can switch them when the menu opens. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 200 200" aria-hidden="true" className={className}>
-      <rect className="ink" x="80" y="44" width="40" height="112" rx="12" />
-      <rect className="ink" x="44" y="80" width="112" height="40" rx="12" />
-      <path className="cut" d="M38 150 C 14 104, 52 44, 128 40" fill="none" strokeWidth="16" strokeLinecap="round" />
-      <path className="acc" pathLength="1" d="M38 150 C 14 104, 52 44, 128 40" fill="none" strokeWidth="7" strokeLinecap="round" />
-      <use className="accf" href="#plane" transform="translate(146 39) rotate(86) scale(1.6) translate(-12 -12)" />
+    <svg viewBox="-20 0 240 240" aria-hidden="true" className={className}>
+      <defs>
+        <clipPath id="mt-weave">
+          <rect x="60" y="184" width="80" height="24" />
+        </clipPath>
+      </defs>
+      <path className="ink" d={WING} />
+      <path className="ink" d={WING} transform="translate(200 0) scale(-1 1)" />
+      <rect className="ink" x="95" y="44" width="10" height="188" rx="5" />
+      <g fill="none" strokeLinecap="round">
+        <path className="cut" d={SNAKE_A} strokeWidth="18" />
+        <path className="acc" d={SNAKE_A} strokeWidth="9" />
+        <path className="cut" d={SNAKE_B} strokeWidth="18" />
+        <path className="inks" d={SNAKE_B} strokeWidth="9" />
+        <g clipPath="url(#mt-weave)">
+          <path className="cut" d={SNAKE_A} strokeWidth="18" />
+          <path className="acc" d={SNAKE_A} strokeWidth="9" />
+        </g>
+      </g>
+      <circle className="accf" cx="100" cy="30" r="13" />
+      <circle className="accf" cx="126" cy="124" r="8.5" />
+      <circle className="ink" cx="74" cy="124" r="8.5" />
     </svg>
   );
 }
@@ -17,8 +38,8 @@ export function LogoLockup() {
     <>
       <LogoMark />
       <span>
-        <b>Medtours</b>
-        <small>HEAL WITH EXPERIENCE</small>
+        <b>medt<i className="logo-o">o</i>urs</b>
+        <small>Your family is not left waiting.</small>
       </span>
     </>
   );

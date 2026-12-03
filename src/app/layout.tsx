@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Outfit } from "next/font/google";
 import { SITE } from "@/lib/site";
 import { Header } from "@/components/site/Header";
 import { PortalSessionProvider } from "@/components/portal/PortalSession";
@@ -15,6 +16,7 @@ import "@/styles/site.css";
 import "@/styles/pages.css";
 import "@/styles/navigation-motion.css";
 import "@/styles/destination-motion.css";
+import "@/styles/brand-outfit.css";
 
 const editorial = localFont({
   src: [
@@ -28,6 +30,12 @@ const humanist = localFont({
   src: "../fonts/instrument-sans-latin.woff2",
   weight: "400 700",
   variable: "--font-humanist",
+  display: "swap",
+});
+const geometric = Outfit({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-geometric",
   display: "swap",
 });
 export const metadata: Metadata = {
@@ -65,7 +73,7 @@ const orgJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${editorial.variable} ${humanist.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${editorial.variable} ${humanist.variable} ${geometric.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `if((location.pathname.replace(/\\/+$/,"")||"/")!=="/")(${startIntroduction.toString()})((${resolveScene.toString()})(location.pathname,location.hash,${JSON.stringify(addresses)}),${loaderDisplayMs});` }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />

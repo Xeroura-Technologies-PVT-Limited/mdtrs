@@ -13,8 +13,8 @@ export function Footer() {
             <Link className="logo ft-logo" href="/">
               <LogoMark />
               <span>
-                <b>Medtours</b>
-                <small>HEAL WITH EXPERIENCE</small>
+                <b>medt<i className="logo-o">o</i>urs</b>
+                <small>Your family is not left waiting.</small>
               </span>
               <span className="sr-only"> home</span>
             </Link>
@@ -58,7 +58,7 @@ export function Footer() {
           </div>
         </div>
         <div className="base">
-          <span>© {year} Medtoursin.com · Heal With Experience · <Link href="/privacy">Privacy</Link></span>
+          <span>© {year} Medtoursin.com · Your family is not left waiting. · <Link href="/privacy">Privacy</Link></span>
           <span>Medical information here is general and not a substitute for advice from your doctor.</span>
         </div>
       </div>
