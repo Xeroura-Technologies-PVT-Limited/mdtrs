@@ -5,18 +5,18 @@ import { SITE } from "@/lib/site";
 import { Header } from "@/components/site/Header";
 import { PortalSessionProvider } from "@/components/portal/PortalSession";
 import { Footer } from "@/components/site/Footer";
+import { FooterGate } from "@/components/site/FooterGate";
 import { EnquiryModal } from "@/components/site/EnquiryModal";
 import { SiteMotion } from "@/components/site/SiteMotion";
 import { NavigationMotion } from "@/components/site/NavigationMotion";
 import { SvgDefs } from "@/components/site/Logo";
-import { MotionStage } from "@/components/site/MotionStage";
-import { addresses, resolveScene } from "@/lib/motion/scenes";
-import { loaderDisplayMs, startIntroduction } from "@/lib/motion/intro";
 import "@/styles/site.css";
 import "@/styles/pages.css";
 import "@/styles/navigation-motion.css";
 import "@/styles/destination-motion.css";
 import "@/styles/brand-outfit.css";
+import "@/styles/inner-theme.css";
+import "@/styles/treatments-menu.css";
 
 const editorial = localFont({
   src: [
@@ -68,6 +68,10 @@ const orgJsonLd = {
   url: SITE.url,
   telephone: SITE.phone,
   email: SITE.email,
+  contactPoint: [
+    { "@type": "ContactPoint", contactType: "customer service", telephone: SITE.phone, email: SITE.email },
+    { "@type": "ContactPoint", contactType: "technical support", email: SITE.supportEmail },
+  ],
   description: SITE.description,
 };
 
@@ -75,19 +79,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${editorial.variable} ${humanist.variable} ${geometric.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: `if((location.pathname.replace(/\\/+$/,"")||"/")!=="/")(${startIntroduction.toString()})((${resolveScene.toString()})(location.pathname,location.hash,${JSON.stringify(addresses)}),${loaderDisplayMs});` }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       </head>
       <body>
         <SvgDefs />
-        <MotionStage />
         <NavigationMotion />
         <div id="site-content" suppressHydrationWarning>
           <a className="skip-link" href="#top">Skip to content</a>
           <PortalSessionProvider>
             <Header />
             <main id="top" tabIndex={-1}>{children}</main>
-            <Footer />
+            <FooterGate><Footer /></FooterGate>
             <EnquiryModal />
           </PortalSessionProvider>
           <SiteMotion />

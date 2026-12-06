@@ -107,7 +107,7 @@ function AdminLogin({ client }: { client: SupabaseClient | null }) {
       setBusy(false);
     }
   }
-  return <div className={access.access}>
+  return <div className={access.access} data-auth-page="">
     <div className={access.intro}>
       <img {...carePhotos.reports} alt="" sizes="(max-width: 760px) 94vw, (min-width: 1300px) 600px, 49vw" />
       <h1>Admin login</h1>

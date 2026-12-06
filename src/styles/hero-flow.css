@@ -1,0 +1,8 @@
+/* ---------- Hero: flowing cream silk ----------
+   A WebGL canvas (HeroFlow) paints a grainy ribbon of cream silk that drifts across the
+   deep green from top right to bottom left, behind the cross and between the two headline lines. */
+.pm-hero { background: #06120f; }
+.pm-hero-flow { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.6s var(--pm-ease); }
+.pm-hero-flow[data-ready] { opacity: 1; }
+/* Keep the headline crisp if the light ever drifts under it. */
+.pm-hero .pm-line, .pm-quiet-foot { text-shadow: 0 2px 30px #06120f66; }

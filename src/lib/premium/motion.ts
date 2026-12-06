@@ -93,13 +93,32 @@ export function initPremium(root: HTMLElement): () => void {
     el.style.setProperty("--n", String(i));
   });
 
-  /* ---------- Smooth wheel scrolling (desktop only) ---------- */
+  /* ---------- Smooth wheel scrolling (desktop only) ----------
+     A critically damped spring (SmoothDamp) rather than a per-frame lerp: the page eases into
+     motion and eases out of it, with no speed spike when a wheel notch lands, a top speed, and
+     the same feel at 60, 120 or 144 Hz. Notches are normalised and may only queue a little over
+     one screen ahead, so spinning the wheel can't fling the scroll-linked scenes. */
   if (fine && !reduced) {
-    let target = window.scrollY, current = window.scrollY, animating = false, raf = 0;
+    const SMOOTH_TIME = 0.2;   // seconds to (nearly) settle on the target
+    const MAX_SPEED = 4200;    // px per second
+    const NOTCH = 120;         // largest single wheel event, px
+    let target = window.scrollY, current = window.scrollY, velocity = 0, last = 0, animating = false, raf = 0;
     const max = () => document.documentElement.scrollHeight - innerHeight;
-    const step = () => {
-      current += (target - current) * 0.11;
-      if (Math.abs(target - current) < 0.5) { current = target; animating = false; }
+    const step = (now: number) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      // SmoothDamp (Game Programming Gems 4, ch. 1.10)
+      const omega = 2 / SMOOTH_TIME, x = omega * dt;
+      const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const limit = MAX_SPEED * SMOOTH_TIME;
+      const change = clamp(current - target, -limit, limit);
+      const goal = current - change;
+      const temp = (velocity + omega * change) * dt;
+      velocity = (velocity - omega * temp) * decay;
+      let next = goal + (change + temp) * decay;
+      if ((target - current > 0) === (next > target)) { next = target; velocity = 0; } // never overshoot
+      current = next;
+      if (Math.abs(target - current) < 0.5 && Math.abs(velocity) < 20) { current = target; velocity = 0; animating = false; }
       window.scrollTo(0, current);
       raf = animating ? requestAnimationFrame(step) : 0;
     };
@@ -110,13 +129,16 @@ export function initPremium(root: HTMLElement): () => void {
     const wheel = (e: WheelEvent) => {
       if (blocked(e)) return;
       e.preventDefault();
-      if (!animating) { current = target = window.scrollY; }
+      if (!animating) { current = target = window.scrollY; velocity = 0; }
       const unit = e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? innerHeight : 1;
-      target = clamp(target + e.deltaY * unit, 0, max());
-      if (!animating) { animating = true; raf = requestAnimationFrame(step); }
+      // macOS accelerates fast wheel spins into very large deltas; treat each event as at most one notch.
+      const delta = clamp(e.deltaY * unit, -NOTCH, NOTCH);
+      const reach = innerHeight * 1.1;
+      target = clamp(clamp(target + delta, current - reach, current + reach), 0, max());
+      if (!animating) { animating = true; last = 0; raf = requestAnimationFrame(step); }
     };
     const native = () => { if (!animating) current = target = window.scrollY; };
-    const stop = () => { animating = false; cancelAnimationFrame(raf); current = target = window.scrollY; };
+    const stop = () => { animating = false; cancelAnimationFrame(raf); current = target = window.scrollY; velocity = 0; };
     window.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("scroll", native, { passive: true });
     window.addEventListener("keydown", stop);
@@ -212,8 +234,10 @@ export function initPremium(root: HTMLElement): () => void {
     if (Math.abs(y - smoothY) < 0.1) smoothY = y;
     return smoothY;
   };
+  let orbitH = innerHeight; // height of the emblem's canvas layer
   const refresh = () => {
     VH = probe.offsetHeight || innerHeight;
+    orbitH = root.querySelector<HTMLElement>(".pm-orbit-layer")?.offsetHeight || innerHeight;
     spans.clear(); anchorBoxes.clear();
     lastY = -1;
   };
@@ -469,6 +493,29 @@ export function initPremium(root: HTMLElement): () => void {
         pose.ringRy = 0.55 + u * 0.5;
         pose.ringRx = 0.32 + u * 0.9;
         pose.pitch = 0.06 - Math.sin(Math.min(u, 1) * Math.PI / 2) * 0.25;
+
+        // As the promise is read, the plus turns to face the viewer square on and holds there,
+        // fully settled by the time the last line has revealed (words finish at 1/1.3 of the
+        // pinned scroll). The ring takes over the turn the plus would have made, so the motion
+        // never stops: only the ring keeps rotating.
+        const READ = 1 / 1.3;
+        const e = clamp((sideP - 0.3) / (READ - 0.3));
+        const settle = e * e * (3 - 2 * e);
+        if (settle > 0) {
+          const ss = span(sideSection);
+          const uEnd = (ss.top + READ * (ss.height - VH) - hs.top) / Math.max(1, hs.height - VH);
+          const turnEnd = -0.42 + uEnd * Math.PI * 0.9;
+          // Face the camera exactly, allowing for where the emblem sits on screen.
+          const wpp = 2 * 9 * Math.tan(0.25) / orbitH;
+          const cx = (pose.x - innerWidth / 2) * wpp, cy = -(pose.y - orbitH / 2) * wpp;
+          const faceYaw = Math.atan2(-cx, 9), facePitch = Math.asin(cy / Math.hypot(cx, cy, 9));
+          // The cross looks the same from behind, so settle on the nearest half turn.
+          const target = faceYaw + Math.round((turnEnd - faceYaw) / Math.PI) * Math.PI;
+          const turning = pose.yaw;
+          pose.yaw = turning + (target - turning) * settle;
+          pose.pitch += (facePitch - pose.pitch) * settle;
+          pose.ringRy += turning - pose.yaw;
+        }
       }
     } else pose = heroPose(t, heroP, y);
     pose.visible = pose.y + pose.ringPx > -40 && pose.y - pose.ringPx < innerHeight + 40;

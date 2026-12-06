@@ -1,0 +1,154 @@
+/* ---------- Inner pages in the home theme ----------
+   Treatments, About, Hospitals, Doctors, Contact, FAQ and the rest now share the home page's look:
+   deep green and cream, gold-brown eyebrows in Instrument Sans (no typewriter mono), pill buttons,
+   rounded photos and cards, soft warm backgrounds and a green closing card. Loaded after the older
+   inner-page sheets (layout.tsx), so it only overrides them. */
+:root {
+  --mt-gold: #a07a36;
+  --mt-gold-soft: #e8cf9a;
+  --mt-cream: #f7f3ea;
+  --mt-ivory: #fbf9f4;
+  --mt-radius: 22px;
+}
+/* Same section tones as the home page. */
+.b-paper { background: var(--mt-ivory); }
+.b-white { background: #fff; }
+.b-peri { background: var(--mt-cream); }
+
+/* Labels: the home's small gold caps instead of Courier. */
+:is(main, .modal) :is(.eyebrow, .mono) { font: 600 .7rem/1.35 var(--f-body); letter-spacing: .2em; text-transform: uppercase; }
+:is(main, .modal) .eyebrow { color: var(--mt-gold); }
+:is(main, .modal) .eyebrow::before { width: 28px; height: 1px; background: var(--mt-gold); opacity: .7; }
+main :is(.icard, .way, .next-t, .about-principles) .mono { color: var(--mt-gold); }
+.qa .qn { font: 600 .74rem/1 var(--f-body); letter-spacing: .08em; color: var(--mt-gold); }
+/* Accent words in headings: light weight in gold, as on the home page. */
+main:not(:has(.pm)) :is(h1, h2) em, .modal h3 em { color: var(--mt-gold); }
+main:not(:has(.pm)) .cta-band h2 em { color: var(--mt-gold-soft); }
+
+/* Buttons: pills, as on the home page. Header and footer keep their own. */
+:is(main, .modal) .btn { min-height: 50px; padding: 0 26px; border-radius: 999px; font: 600 .93rem/1.2 var(--f-body); letter-spacing: -.005em; }
+:is(main, .modal) .btn-solid { background: var(--aubergine); color: #fff; box-shadow: 0 12px 26px -16px rgb(18 48 44 / .7); }
+:is(main, .modal) .btn-solid:hover { background: #1b4640; }
+:is(main, .modal) .btn-ghost { border-color: color-mix(in srgb, var(--aubergine) 22%, transparent); background: rgb(255 255 255 / .55); }
+:is(main, .modal) .btn-ghost:hover { border-color: var(--aubergine); background: #fff; }
+
+/* Page hero: warm cream with a soft green-gold glow, rounded photo, no boxy frame. */
+.phero { position: relative; overflow: hidden; border-bottom: 0;
+  background: radial-gradient(60% 80% at 92% 10%, rgb(232 207 154 / .32), transparent 62%), radial-gradient(50% 70% at 0% 100%, rgb(18 48 44 / .07), transparent 70%), var(--mt-cream); }
+.crumbs { font: 500 .78rem/1.3 var(--f-body); letter-spacing: .02em; text-transform: none; border-bottom-color: color-mix(in srgb, var(--aubergine) 10%, transparent); }
+.crumbs a[aria-current] { color: var(--mt-gold); }
+.phero h1 { font-weight: 600; letter-spacing: -.055em; line-height: .92; }
+.phero-art, .founder-art { padding: 0; border: 0; background: transparent; border-radius: var(--mt-radius); }
+.phero-art .art-mask, .founder-art img { border-radius: var(--mt-radius); }
+.phero-art.with-photo .art-mask { box-shadow: 0 40px 70px -40px rgb(18 48 44 / .55); }
+.phero-art::after { display: none; }
+.phero-art .hero-plate { border-radius: 16px; overflow: hidden; box-shadow: 0 22px 40px -22px rgb(6 18 15 / .6); }
+
+/* Section headings and copy rhythm. */
+main:not(:has(.pm)) h2 { font-weight: 600; letter-spacing: -.045em; line-height: .98; }
+main:not(:has(.pm)) h3 { font-weight: 600; letter-spacing: -.035em; }
+.intro-text { font-weight: 500; letter-spacing: -.035em; line-height: 1.12; }
+
+/* Treatment cards: rounded photos, pill chips, gold arrow chip. */
+.tcard .plate { border-radius: var(--mt-radius); }
+.tmeta .arrow { width: 44px; height: 44px; border-color: color-mix(in srgb, var(--aubergine) 16%, transparent); color: var(--aubergine); background: rgb(255 255 255 / .6); }
+.tcard:is(:hover, :focus-visible) .arrow { background: var(--aubergine); border-color: var(--aubergine); color: var(--mt-gold-soft); }
+.chips { gap: 8px; border-top: 0; padding-top: 4px; }
+.chips li { padding: 6px 13px; border: 1px solid color-mix(in srgb, var(--aubergine) 14%, transparent); border-radius: 999px; background: rgb(255 255 255 / .55); color: var(--ink); font-size: .78rem; }
+.chips li:not(:last-child)::after { content: none; }
+
+/* Lists, checks and info cards. */
+.checks { border-top: 0; padding: clamp(10px, 1.6vw, 18px) clamp(18px, 2.4vw, 30px); background: #fff; border-radius: var(--mt-radius); box-shadow: 0 24px 50px -36px rgb(18 48 44 / .45); }
+.checks li:last-child { border-bottom: 0; }
+.checks li svg { stroke: var(--mt-gold); }
+.notes div { border-left-color: var(--mt-gold); }
+.icard { border-top: 0; border-radius: var(--mt-radius); background: #fff; box-shadow: 0 24px 50px -36px rgb(18 48 44 / .45); }
+.about-principles .prow .ic { color: var(--mt-gold); }
+.next-t .arrow { color: var(--mt-gold); }
+.other-t a, .way-links a { color: var(--aubergine); text-decoration-color: var(--mt-gold); }
+.founder-seal { border-color: var(--mt-cream); }
+
+/* Contact: rounded white form card, softer fields. */
+.contact-ways { border-top: 0; }
+.way:first-child { border-top: 1px solid var(--line); }
+.form-card { background: #fff; border: 1px solid color-mix(in srgb, var(--aubergine) 8%, transparent); border-top: 1px solid color-mix(in srgb, var(--aubergine) 8%, transparent); border-radius: 28px; box-shadow: 0 40px 80px -50px rgb(18 48 44 / .5); }
+:is(main, .modal) .field :is(input, select, textarea) { border-radius: 12px; border-color: color-mix(in srgb, var(--aubergine) 18%, transparent); background: var(--mt-ivory); transition: border-color .18s, box-shadow .18s, background .18s; }
+:is(main, .modal) .field :is(input, select, textarea):focus { background: #fff; border-color: var(--aubergine); }
+:is(main, .modal) .seg label { border-radius: 12px; }
+:is(main, .modal) .seg label:has(input:checked) { border-color: var(--aubergine); background: #fff; }
+:is(main, .modal) .field input::file-selector-button { border-radius: 999px; padding-inline: 12px; }
+
+/* Enquiry sheet. */
+.modal { border-radius: 28px; border: 0; background: var(--mt-ivory); box-shadow: 0 50px 100px -40px rgb(6 18 15 / .7); }
+.modal::backdrop { background: rgb(10 28 25 / .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.sheet h3 { font-weight: 600; letter-spacing: -.045em; }
+.sheet .x { text-decoration: none; border-radius: 999px; min-width: 0; padding: 8px 14px; min-height: 36px; margin: -8px -8px 0 0; background: rgb(18 48 44 / .07); font-weight: 600; }
+.sheet .x:hover { background: rgb(18 48 44 / .13); }
+
+/* FAQ rows. */
+.qa { border-top-color: color-mix(in srgb, var(--aubergine) 12%, transparent); }
+.qa:last-child { border-bottom-color: color-mix(in srgb, var(--aubergine) 12%, transparent); }
+.qa .pl { color: var(--mt-gold); }
+
+/* Prose pages (privacy). */
+.prose li::marker { color: var(--mt-gold); }
+
+/* Closing call to action: a deep green card on cream, like the home page's dark bands. */
+.cta-band { background: var(--mt-ivory); border-top: 0; }
+.cta-band-in { position: relative; overflow: hidden; padding: clamp(40px, 5.5vw, 84px) clamp(26px, 5vw, 80px); border-radius: clamp(24px, 3vw, 36px); color: var(--mt-cream);
+  background: radial-gradient(70% 120% at 100% 0%, rgb(232 207 154 / .18), transparent 60%), radial-gradient(60% 100% at 0% 100%, rgb(255 255 255 / .06), transparent 70%), var(--aubergine);
+  box-shadow: 0 50px 90px -60px rgb(6 18 15 / .9); --focus-ink: var(--mt-cream); --focus-halo: var(--aubergine); }
+.cta-band h2 { color: var(--mt-cream); }
+.cta-band .lead { color: color-mix(in srgb, var(--mt-cream) 78%, transparent); }
+.cta-band .btn-solid { background: #d4ad66; color: var(--aubergine); box-shadow: none; }
+.cta-band .btn-solid:hover { background: var(--mt-gold-soft); }
+.cta-band .btn-ghost { color: var(--mt-cream); border-color: rgb(247 243 234 / .3); background: transparent; }
+.cta-band .btn-ghost:hover { background: rgb(247 243 234 / .08); border-color: var(--mt-cream); }
+.cta-band + * { margin-top: 0; }
+
+@media (max-width: 720px) {
+  .cta-band-in { padding: 32px 22px; }
+  .phero-art, .phero-art .art-mask { border-radius: 18px; }
+}
+
+/* Hospitals and Care journey pages (atlas-home.css): warm cream tones instead of grey-green,
+   rounded cards, and a green (not plum) tint over the arrival photo. */
+main:not(:has(.pm)) :is(.atlas-hospitals, .atlas-closing) { background: var(--mt-cream); }
+main:not(:has(.pm)) :is(.atlas-promise, .atlas-cities) { background: var(--mt-ivory); }
+main:not(:has(.pm)) :is(#care, .atlas-journeys, .atlas-journey) { background: #fff; }
+.care-cover { border-radius: var(--mt-radius); }
+.care-cover .atlas-meta { border-radius: 999px; padding: .3rem .8rem; }
+.hospital-arrival { border-radius: var(--mt-radius); border-color: transparent; box-shadow: 0 40px 70px -40px rgb(18 48 44 / .55); }
+.hospital-arrival-photo::after { background: linear-gradient(180deg, rgb(10 30 27 / 52%), rgb(10 30 27 / 18%) 52%, rgb(10 30 27 / 6%)); }
+.profile-standard { border: 1px solid color-mix(in srgb, var(--aubergine) 10%, transparent); border-radius: var(--mt-radius); background: #fff; box-shadow: 0 24px 50px -36px rgb(18 48 44 / .45); }
+.journey-number { font: 600 .8rem var(--f-body); border-color: var(--mt-gold); color: var(--mt-gold); }
+.flight-map { border-radius: var(--mt-radius); overflow: hidden; border-color: color-mix(in srgb, var(--aubergine) 12%, transparent); }
+.flight-board button[aria-pressed="true"] { background: var(--aubergine); color: var(--mt-cream); border-radius: 12px; }
+.support-toggle [aria-pressed="true"] { background: var(--aubergine); }
+
+/* Login and register pages: one screen, no footer, no page scroll. The photo panel and the card
+   share the viewport height under the header; on phones only the card shows. */
+html:has([data-auth-page]) .ft { display: none; }
+main:has([data-auth-page]) { min-height: 100vh; min-height: 100svh; height: 100svh; display: grid; align-items: center; padding-block: calc(var(--header-height) + 1px) 0; overflow: hidden; }
+main:has([data-auth-page]) > * { min-height: 0 !important; padding-block: clamp(10px, 2.2vh, 28px) !important; }
+[data-auth-page] { height: min(720px, calc(100svh - var(--header-height) - clamp(24px, 4.4vh, 56px))); align-items: stretch !important; gap: clamp(16px, 3vw, 40px) !important; }
+[data-auth-page] > div:first-child { min-height: 0 !important; border-radius: 28px; }
+[data-auth-page] > div:first-child h1 { font-size: clamp(2.6rem, min(5vw, 8vh), 5rem); }
+[data-auth-page] > section { align-content: center; gap: clamp(8px, 1.5vh, 14px) !important; padding: clamp(20px, 3.4vh, 40px) clamp(22px, 3vw, 44px) !important; overflow-y: auto; overscroll-behavior: contain; }
+[data-auth-page] > section h2 { font-size: clamp(1.9rem, min(3vw, 5vh), 3rem) !important; }
+[data-auth-page] form, [data-auth-page] fieldset { gap: clamp(8px, 1.4vh, 14px) !important; }
+[data-auth-page] .field input, [data-auth-page] .field select { min-height: 42px; padding-block: 8px; }
+[data-auth-page] .btn { min-height: 46px !important; }
+@media (max-width: 760px) {
+  [data-auth-page] { height: calc(100svh - var(--header-height) - 20px); grid-template-columns: minmax(0, 1fr) !important; }
+  [data-auth-page] > div:first-child { display: none !important; }
+  [data-auth-page] > section { border-radius: 24px; }
+}
+@media (max-height: 800px) {
+  [data-auth-page] > section { gap: 6px !important; padding-block: 16px !important; }
+  [data-auth-page] form, [data-auth-page] fieldset { gap: 7px !important; }
+  [data-auth-page] .field { gap: 3px; }
+  [data-auth-page] .field input, [data-auth-page] .field select { min-height: 38px; padding-block: 6px; }
+  [data-auth-page] .btn { min-height: 42px !important; }
+  [data-auth-page] > section > p { font-size: .9rem; }
+}

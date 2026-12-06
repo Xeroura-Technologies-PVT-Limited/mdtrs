@@ -19,6 +19,7 @@ export default function ContactPage() {
         eyebrow="Talk to us"
         title={<>Start with <em>your</em> reports</>}
         lead="Tell us what you need and attach any reports you have. A doctor on our team reviews them and replies with hospital options and an itemised estimate, usually within 48 hours."
+        photo={{ src: "/editorial/share-reports.webp", srcSet: "/editorial/share-reports-768.webp 768w, /editorial/share-reports.webp 1536w", width: 1536, height: 1024, alt: "Hands holding scan reports beside a laptop, ready to send them." }}
       ><SiteLink className="btn btn-ghost" href="#contact-form">Write to the team <span aria-hidden="true">↓</span></SiteLink></PageHero>
       <section className="band b-white pad">
         <div className="wrap contact-grid">
@@ -33,10 +34,17 @@ export default function ContactPage() {
               </div>
             </div>
             <div className="way" data-reveal="">
-              <span className="mono">Email</span>
+              <span className="mono">General enquiries</span>
               <b style={{ userSelect: "all" }}>{SITE.email}</b>
               <div className="way-links">
                 <a href={`mailto:${SITE.email}`}>Write an email</a>
+              </div>
+            </div>
+            <div className="way" data-reveal="">
+              <span className="mono">Support</span>
+              <b style={{ userSelect: "all" }}>{SITE.supportEmail}</b>
+              <div className="way-links">
+                <a href={`mailto:${SITE.supportEmail}`}>Email support</a>
               </div>
             </div>
             <div className="way" data-reveal="">

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { EnquiryForm } from "./EnquiryForm";
 
-type Enquiry = { visit: number; role: "patient" | "attender"; care?: string };
+type Enquiry = { visit: number; role: "patient" | "attender"; care?: string; procedure?: string };
 
 export function EnquiryModal() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -12,16 +12,16 @@ export function EnquiryModal() {
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
 
   useEffect(() => {
-    function open(opener: HTMLElement | null, care?: string) {
+    function open(opener: HTMLElement | null, care?: string, procedure?: string) {
       returnTo.current = opener?.closest("#mobile-menu")
         ? document.querySelector(".menu-btn")
         : opener;
       window.dispatchEvent(new Event("mt:close-menu"));
-      setEnquiry({ visit: ++visit.current, role: document.documentElement.dataset.persona === "attender" ? "attender" : "patient", care });
+      setEnquiry({ visit: ++visit.current, role: document.documentElement.dataset.persona === "attender" ? "attender" : "patient", care, procedure });
     }
     function onClick(event: MouseEvent) {
       const opener = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-open="enquire"]') : null;
-      if (opener) { event.preventDefault(); open(opener, opener.dataset.care); }
+      if (opener) { event.preventDefault(); open(opener, opener.dataset.care, opener.dataset.procedure); }
     }
     const onEnquire = () => open(document.activeElement as HTMLElement | null);
     const onNavigate = () => {
@@ -62,7 +62,9 @@ export function EnquiryModal() {
         <button className="x" type="button" onClick={close}>Close</button>
         <p className="eyebrow gap">Treatment quote</p>
         <h3 id="enqTitle">Tell us what you need</h3>
-        <EnquiryForm idPrefix="m" defaultRole={enquiry.role} defaultCare={enquiry.care} onDone={close} />
+        {enquiry.procedure && <p className="enq-proc"><span>Enquiring about</span>{enquiry.procedure}</p>}
+        <EnquiryForm idPrefix="m" defaultRole={enquiry.role} defaultCare={enquiry.care}
+          defaultMessage={enquiry.procedure ? `I would like to know more about ${enquiry.procedure}.\n\n` : undefined} onDone={close} />
       </div>}
     </dialog>
   );

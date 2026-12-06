@@ -11,6 +11,7 @@ type EnquiryProps = {
   idPrefix?: string;
   defaultRole?: "patient" | "attender";
   defaultCare?: string;
+  defaultMessage?: string;
   onDone?: () => void;
 };
 
@@ -25,7 +26,7 @@ export function EnquiryForm(props: EnquiryProps) {
 }
 
 function QuoteForm({
-  idPrefix = "f", defaultRole = "patient", defaultCare, onDone, patientName, patientEmail,
+  idPrefix = "f", defaultRole = "patient", defaultCare, defaultMessage, onDone, patientName, patientEmail,
 }: EnquiryProps & { patientName: string; patientEmail?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -127,7 +128,7 @@ function QuoteForm({
       </div>
       <div className="field">
         <label htmlFor={id("msg")}>About the condition</label>
-        <textarea id={id("msg")} name="message" rows={3} maxLength={4000} placeholder="Diagnosis, current treatment, when you hope to travel" />
+        <textarea id={id("msg")} name="message" rows={3} maxLength={4000} defaultValue={defaultMessage} placeholder="Diagnosis, current treatment, when you hope to travel" />
       </div>
       <div className="field">
         <label htmlFor={id("files")}>Medical reports (optional, up to 5 files and {maxAttachmentMiB} MiB total)</label>

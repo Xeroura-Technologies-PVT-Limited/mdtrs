@@ -20,3 +20,171 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -.035em; line-height: 1; }
 .stage-mast .inks { stroke: var(--travel-paper); }
 .founder-mark { --accent: var(--mt-apricot); }
 .pm-quiet-hero .pm-line:nth-child(2) { font-style: normal !important; font-weight: 300; }
+.logo .cutf { fill: var(--paper); }
+.founder-mark .cutf { fill: var(--ink); }
+.stage-mast .cutf { fill: var(--travel-ink); }
+:is(html[data-travel],html[data-intro]:not([data-scene="home"])) .stage-mast .inks { stroke: var(--plate-ink); }
+:is(html[data-travel],html[data-intro]:not([data-scene="home"])) .stage-mast .cutf { fill: var(--plate-paper); }
+.founder-mark .acc { stroke: var(--mt-apricot); }
+.founder-mark .accf { fill: var(--mt-apricot); }
+.logo b .logo-tld { font-weight: 400; opacity: .75; }
+/* Outfit is wider than the old display face: refit the closing line to the footer width. */
+.ft-mark { font-size: 12cqi; }
+.ft-mark em { font-style: normal; font-weight: 300; }
+
+/* Outlined marquee words: Outfit's variable glyphs are built from overlapping shapes, so a plain
+   text-stroke traces every inner seam. Paint a double-width stroke first, then fill with the
+   section background on top: only the outer silhouette of each letter stays visible. */
+.pm-trust .pm-marquee-set > span:nth-child(even) {
+  color: var(--pm-bg-2);
+  -webkit-text-stroke: 2.4px var(--pm-ink);
+  paint-order: stroke fill;
+  letter-spacing: -.02em;
+}
+/* Outline words: trace the outer edge only (see #mt-outline), no seams inside letters. */
+.pm .pm-marquee-set > span:nth-child(even) { color: var(--pm-ink); -webkit-text-stroke: 0; filter: url(#mt-outline); }
+.pm .pm-marquee-set > span:nth-child(even) i { color: var(--pm-blue); }
+/* Animated logo (footer): the plane flies the heartbeat and draws it, holds, then the line clears and it flies again. */
+.mt-fly-plane { offset-distance: 100%; offset-rotate: auto; }
+.mt-fly-line { stroke-dasharray: .948 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .mt-fly .mt-fly-line { stroke-dasharray: 1 2; animation: mt-fly-line 4.5s infinite; }
+  .mt-fly .mt-fly-plane { animation: mt-fly-plane 4.5s infinite; }
+}
+@keyframes mt-fly-line {
+  /* The line trails the plane by its body length (.052 of the route), ending at the tail as in the still logo. */
+  0% { stroke-dashoffset: 1.052; opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+  42% { stroke-dashoffset: .052; opacity: 1; }
+  80% { stroke-dashoffset: .052; opacity: 1; animation-timing-function: ease-in; }
+  92%, 100% { stroke-dashoffset: .052; opacity: 0; }
+}
+@keyframes mt-fly-plane {
+  0% { offset-distance: 0%; opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+  42% { offset-distance: 100%; opacity: 1; }
+  80% { offset-distance: 100%; opacity: 1; translate: 0 0; animation-timing-function: ease-in; }
+  92%, 100% { offset-distance: 100%; opacity: 0; translate: 10px 0; }
+}
+/* Footer credit: its own centred row under a hairline, wide-spaced caps in a muted tone. */
+.ft .ft-built { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 2.4vw, 30px); margin-top: clamp(22px, 3vw, 34px); padding: clamp(22px, 3vw, 34px) 0 8px; border-top: 1px solid var(--line-on-dark); font: 500 clamp(.8rem, 1vw, .95rem)/1 var(--f-body); letter-spacing: .38em; text-transform: uppercase; color: color-mix(in srgb, var(--on-dark) 55%, transparent); text-decoration: none; transition: color .3s; }
+.ft .ft-built:hover, .ft .ft-built:focus-visible { color: var(--on-dark); }
+.ft .ft-built img, .ft .ft-built svg { height: 1.9em; width: auto; flex: none; }
+/* Full logo, large and centred, between the link columns and the legal row; the plane flies the heartbeat. */
+.ft .ft-flight { display: flex; justify-content: center; margin-top: clamp(40px, 6vw, 72px); }
+.ft .ft-flight .logo { gap: clamp(12px, 1.4vw, 18px); align-items: center; }
+.ft .ft-flight .logo svg { width: clamp(72px, 7vw, 104px); height: clamp(72px, 7vw, 104px); margin: 0; }
+.ft .ft-flight .logo b { font-size: clamp(2.2rem, 4.2vw, 3.6rem); }
+.ft .ft-flight .logo small { font-size: clamp(.72rem, 1vw, .95rem); margin-top: 8px; }
+/* ---------- Floating header ----------
+   Full width at the top of the page (see-through over the home hero). Once you scroll it becomes a
+   floating pill; it slides away while you scroll down and returns when scrolling stops (Header.tsx). */
+.hdr { transition: transform .5s cubic-bezier(.2, .8, .2, 1), background-color .35s, border-color .35s; }
+.hdr > .wrap { border: 1px solid transparent; border-radius: 0; transition: height .45s cubic-bezier(.2, .8, .2, 1), max-width .45s cubic-bezier(.2, .8, .2, 1), margin .45s cubic-bezier(.2, .8, .2, 1), padding .45s cubic-bezier(.2, .8, .2, 1), border-radius .45s, background-color .35s, border-color .35s, box-shadow .35s; }
+.hdr[data-pill] { background: transparent; border-bottom-color: transparent; }
+.hdr[data-pill] > .wrap { height: 60px; max-width: 1180px; margin-top: 10px; padding-inline: 22px 10px; border-radius: 999px; border-color: color-mix(in srgb, var(--on-dark) 22%, transparent); background: rgb(15 39 36 / .8); -webkit-backdrop-filter: saturate(1.4) blur(16px); backdrop-filter: saturate(1.4) blur(16px); box-shadow: 0 18px 40px -22px rgb(0 0 0 / .8); }
+.hdr[data-hidden] { transform: translateY(calc(-100% - 16px)); }
+.hdr .logo small { max-height: 16px; overflow: hidden; transition: opacity .3s, max-height .35s, margin .35s; }
+.hdr[data-pill] .logo small { opacity: 0; max-height: 0; margin-top: 0; }
+.hdr[data-pill] .logo svg { width: 38px; height: 38px; transition: width .35s, height .35s; }
+/* Home: the header floats over the hero instead of sitting above it. */
+.hdr-over { margin-bottom: calc(-1 * var(--header-height) - 1px); }
+.hdr-over:not([data-pill]) { background: transparent; border-bottom-color: transparent; }
+.pm-hero .pm-sticky { top: 0; height: 100vh; height: 100svh; }
+.pm-hero .pm-quiet-hero { top: var(--header-height); bottom: 0; height: auto; }
+@media (max-width: 760px) {
+  .hdr[data-pill] > .wrap { height: 54px; margin-top: 8px; width: calc(100% - 1.25rem); padding-inline: 14px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hdr, .hdr > .wrap { transition: none; }
+}
+@media (max-width:760px){
+  .hdr[data-pill] .logo svg { width:30px; height:30px; }
+  .hdr[data-pill] .login-toggle { white-space:nowrap; padding-inline:.7rem; font-size:.8rem; min-height:36px; }
+  .hdr[data-pill] .menu-btn > span:first-child { display:none; }
+}
+/* The header keeps one fixed height whether it is the full bar or the pill, so switching
+   never pushes the page up or down. The pill shape is swapped (data-snap) while off screen. */
+.hdr { display: flow-root; height: calc(var(--header-height) + 1px); }
+.hdr[data-snap], .hdr[data-snap] > .wrap, .hdr[data-snap] .logo small, .hdr[data-snap] .logo svg { transition: none !important; }
+/* Pinned sections used to stop below the old solid header, leaving a strip at the top once the
+   header slides away. They now pin to the very top of the window. */
+.pm .pm-sticky { top: 0; height: 100vh; height: 100svh; }
+.pm .pm-persona-side { top: 3vh; }
+.itinerary-view { top: 24px; }
+@media (max-width: 760px) { .pm .pm-persona-side { top: 0; } }
+/* Pill back to full bar (scrolling up into the hero): every property animates together from
+   numeric values, so nothing snaps. Width, rounding, blur and logo size used to jump. */
+.hdr > .wrap {
+  --hdr-ease: cubic-bezier(.22, .7, .2, 1);
+  max-width: min(100% - 2 * var(--gutter), 1420px); -webkit-backdrop-filter: saturate(1) blur(0); backdrop-filter: saturate(1) blur(0);
+  transition: height .6s var(--hdr-ease), max-width .6s var(--hdr-ease), width .6s var(--hdr-ease), margin .6s var(--hdr-ease), padding .6s var(--hdr-ease), border-radius .6s var(--hdr-ease), background-color .5s ease, border-color .5s ease, box-shadow .5s ease, -webkit-backdrop-filter .5s ease, backdrop-filter .5s ease;
+}
+.hdr[data-pill] > .wrap { border-radius: 40px; }
+.hdr .logo svg { transition: width .6s cubic-bezier(.22, .7, .2, 1), height .6s cubic-bezier(.22, .7, .2, 1); }
+.hdr .logo small { transition: opacity .4s ease, max-height .6s cubic-bezier(.22, .7, .2, 1), margin .6s cubic-bezier(.22, .7, .2, 1); }
+.hdr[data-pill] .logo small { transition-duration: .2s, .6s, .6s; }
+@media (prefers-reduced-motion: reduce) { .hdr > .wrap, .hdr .logo svg, .hdr .logo small { transition: none; } }
+@media (max-width: 360px) { .hdr > .wrap { max-width: calc(100% - 1.5rem); } }
+/* Accreditation: the official NABH and JCI badges, shown as they are (no ring text, spin or flip). */
+.pm .pm-badges { align-items: center; gap: clamp(28px, 5vw, 72px); }
+.pm .pm-badge { display: block; width: clamp(150px, 15vw, 210px); height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 14px 22px rgb(18 48 44 / .16)); }
+/* Startup loader: same night green, cream silk light and grain as the hero (HeroFlow), instead of
+   the flat teal. background-attachment: fixed keeps the streak continuous across both panels. */
+#pm-loader .pm-loader-panel {
+  overflow: hidden;
+  background: radial-gradient(120% 95% at 72% 18%, #1d4a3f 0%, #0c231d 42%, #06120f 78%) fixed;
+  background-color: #06120f;
+}
+/* The silk streak: one fixed layer per panel, so the two halves line up into one band of light. */
+#pm-loader .pm-loader-panel::before {
+  content: ""; position: fixed; inset: -30%; pointer-events: none;
+  background:
+    linear-gradient(150deg, transparent 40%, rgb(159 191 174 / .12) 46%, rgb(247 243 234 / .3) 50%, rgb(220 232 222 / .14) 53%, transparent 59%),
+    linear-gradient(150deg, transparent 56%, rgb(159 191 174 / .1) 61%, transparent 67%);
+  filter: blur(18px);
+  animation: mt-silk-drift 8s ease-in-out infinite alternate;
+}
+#pm-loader .pm-loader-panel-top::before { display: none; } /* the bottom panel's fixed layer already spans the screen */
+#pm-loader .pm-loader-panel::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .1; mix-blend-mode: soft-light;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes mt-silk-drift { from { transform: translate3d(-6%, -3%, 0); } to { transform: translate3d(6%, 4%, 0); } }
+#pm-loader .pm-loader-word { font-weight: 400; color: #f7f3ea; }
+#pm-loader .pm-loader-word em { color: #f7f3ea; font-style: normal; font-weight: 300; }
+#pm-loader .pm-loader-mast > span:first-child { text-transform: none; letter-spacing: .02em; font: 600 1rem/1 var(--f-display); }
+#pm-loader .pm-loader-steps li[data-active] { color: #f7f3ea; }
+#pm-loader .pm-loader-steps li[data-active] span { color: #d4ad66; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #pm-loader .pm-loader-panel::before { animation: none; } }
+/* Hero: the headline stays solid while you scroll (it used to fade to a third), the small
+   paragraph fades more gently, and the header eases away instead of snapping off. */
+.pm .pm-hero .pm-quiet-hero { opacity: 1; }
+.pm-js.pm-ready .pm-hero .pm-quiet-foot { opacity: clamp(0, calc(1 - var(--p) * 1.2), 1); }
+.hdr { transition: transform .7s cubic-bezier(.45, 0, .2, 1), background-color .35s, border-color .35s; }
+/* Loader to hero: the two halves dissolve together instead of splitting the screen open. */
+#pm-loader .pm-loader-panel { transition: opacity 1.1s cubic-bezier(.4, 0, .2, 1) .2s; }
+#pm-loader[data-state="exit"] .pm-loader-panel-top, #pm-loader[data-state="exit"] .pm-loader-panel-bottom { transform: none; opacity: 0; }
+#pm-loader[data-state="exit"] .pm-loader-stage { transform: none; }
+/* Images for Questions and the closing contact block. */
+.pm .pm-faq-media { margin: clamp(28px, 3vw, 44px) 0 0; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 3.4; box-shadow: 0 30px 60px -36px rgb(18 48 44 / .45); }
+.pm .pm-faq-media img { width: 100%; height: 100%; object-fit: cover; object-position: 62% center; display: block; transform: scale(calc(1.06 - var(--v, .5) * .06)); }
+.pm .pm-close-media { flex: 1 1 280px; max-width: 420px; margin: 0; align-self: center; border-radius: 22px; overflow: hidden; aspect-ratio: 3 / 2; border: 1px solid #f3efe424; box-shadow: 0 30px 70px -30px rgb(0 0 0 / .6); }
+.pm .pm-close-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 760px) { .pm .pm-faq-media { aspect-ratio: 3 / 2; } .pm .pm-close-media { max-width: none; flex-basis: 100%; order: 3; } }
+/* One full-screen panel, so there is no seam line across the middle while it fades. */
+#pm-loader .pm-loader-panel-top { display: none; }
+#pm-loader .pm-loader-panel-bottom { top: 0; bottom: 0; height: auto; }
+/* Loader: the closing "Welcome to India" line used to appear from display:none, which made the
+   list taller and pushed the logo and title up at the very end. It now always holds its space. */
+#pm-loader .pm-loader-steps li:last-child { display: flex; visibility: hidden; }
+#pm-loader .pm-loader-steps li:last-child[data-active] { visibility: visible; }
+/* Questions: a shorter landscape photo on the left, and a "Still have a question?" card closing
+   the list on the right, so both columns end together. */
+.pm .pm-faq-media { aspect-ratio: 5 / 4; }
+.pm .pm-faq-ask { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: clamp(28px, 3vw, 44px); padding: clamp(24px, 2.6vw, 36px); border-radius: 22px; background: radial-gradient(120% 140% at 100% 0%, #1d4a3f 0%, #12302c 55%, #0c231d 100%); color: #f7f3ea; }
+.pm .pm-faq-ask p { margin: 0; max-width: 36ch; color: #f3efe4b8; line-height: 1.55; }
+.pm .pm-faq-ask .pm-faq-ask-title { color: #f7f3ea; font: 500 clamp(1.4rem, 1.9vw, 1.8rem)/1.1 var(--f-display); letter-spacing: -.01em; margin-bottom: 8px; }
+.pm .pm-faq-ask-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.pm .pm-faq-ask-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--pm-gold); color: var(--pm-night); font: 600 .95rem/1 var(--f-body); cursor: pointer; transition: background .3s; }
+.pm .pm-faq-ask-btn:hover { background: var(--pm-gold-light); }
+.pm .pm-faq-ask-link { color: #f7f3ea; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #f7f3ea66; }
+.pm .pm-faq-list details:last-of-type { border-bottom: 1px solid var(--pm-line); }

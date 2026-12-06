@@ -13,7 +13,6 @@ export const guestAccountLinks = [
   ...portalLogins.map(({ href, label }) => ({ href, label: `${label} login` })),
   { href: "/register", label: "Patient registration" },
   doctorRegistrationLink,
-  { href: "/login/admin", label: "Admin login" },
 ];
 
 const actions = {

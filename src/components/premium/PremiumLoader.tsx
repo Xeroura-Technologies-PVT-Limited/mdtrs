@@ -33,7 +33,7 @@ export function PremiumLoader() {
         <div className="pm-loader-panel pm-loader-panel-bottom" aria-hidden="true" />
         <div className="pm-loader-stage" aria-hidden="true">
           <div className="pm-loader-mast">
-            <span>Medtours</span>
+            <span>medtours.in</span>
             <span>Medical travel to India</span>
           </div>
           <div className="pm-loader-center">
@@ -49,7 +49,6 @@ export function PremiumLoader() {
             <p className="pm-loader-word"><span>Heal With</span> <em>Experience.</em></p>
           </div>
           <div className="pm-loader-foot">
-            <p className="pm-loader-count"><b data-loader-count>0</b><small>%</small></p>
             <ol className="pm-loader-steps">
               {steps.map((s, i) => <li key={s} data-loader-step={i}><span>{String(i + 1).padStart(2, "0")}</span>{s}</li>)}
               <li data-loader-step={steps.length}><span>✦</span>Welcome to India</li>

@@ -3,6 +3,7 @@ import { FAQ, SITE, TREATMENTS } from "@/lib/site";
 import { carePhotos } from "@/lib/care-photos";
 import { ORIGINS } from "@/lib/premium/globe-scene";
 import { PremiumMotion } from "./PremiumMotion";
+import { HeroFlow } from "./HeroFlow";
 import { PremiumLoader } from "./PremiumLoader";
 
 const Arrow = () => (
@@ -88,6 +89,7 @@ export function PremiumHome() {
       {/* 1 · Hero: the Care Orbit emblem in 3D */}
       <section className="pm-hero" data-progress="hero" aria-labelledby="pm-hero-title">
         <div className="pm-sticky">
+          <HeroFlow />
           <div className="pm-hero-art" data-orbit-anchor="hero" data-cursor="drag" data-cursor-label="Drag">
             <span className="sr-only">The Medtours Care Orbit emblem: a medical cross circled by a flight path.</span>
           </div>
@@ -98,7 +100,6 @@ export function PremiumHome() {
             </h1>
             <div className="pm-quiet-foot">
               <p>Specialist care in India, with someone by your side from the first consultation to the journey home.</p>
-              <button type="button" className="pm-quiet-link" data-open="enquire">Get a treatment quote <Arrow /></button>
             </div>
           </div>
           <div className="pm-scrollcue" aria-hidden="true"><span>Scroll</span><i /></div>
@@ -310,20 +311,12 @@ export function PremiumHome() {
             <p className="pm-body">We work with hospitals accredited by NABH, India&apos;s national hospital accreditation, and JCI, an international accreditation. Both assess patient safety, infection control and the quality of care.</p>
             <Link className="pm-textlink" href="/hospitals">Meet the hospital network <Arrow /></Link>
           </div>
-          <div className="pm-seals">
+          <div className="pm-seals pm-badges">
             {[
-              { k: "NABH", name: "National Accreditation Board for Hospitals & Healthcare Providers", back: "India's national standard for hospital quality and patient safety." },
-              { k: "JCI", name: "Joint Commission International", back: "An international accreditation recognised by hospitals worldwide." },
-            ].map((s, i) => (
-              <button key={s.k} type="button" className={`pm-seal pm-seal-${i + 1}`} aria-label={`${s.k}: ${s.name}. ${s.back}`} data-cursor="view" data-cursor-label="Flip">
-                <span className="pm-seal-inner">
-                  <span className="pm-seal-face">
-                    <svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id={`seal-ring-${i}`} d="M100 100 m-80 0 a80 80 0 1 1 160 0 a80 80 0 1 1 -160 0" /></defs><text><textPath href={`#seal-ring-${i}`}>{`${s.name.toUpperCase()} · `}</textPath></text></svg>
-                    <b>{s.k}</b><small>Accredited</small>
-                  </span>
-                  <span className="pm-seal-face pm-seal-back"><span>{s.back}</span></span>
-                </span>
-              </button>
+              { k: "nabh", src: "/accreditation/nabh-accredited.webp", alt: "NABH Accredited: National Accreditation Board for Hospitals & Healthcare Providers" },
+              { k: "jci", src: "/accreditation/jci-gold-seal.webp", alt: "Joint Commission International Gold Seal of Approval" },
+            ].map((b) => (
+              <img key={b.k} className={`pm-badge pm-badge-${b.k}`} src={b.src} alt={b.alt} width={480} height={480} loading="lazy" decoding="async" />
             ))}
           </div>
         </div>
@@ -336,6 +329,9 @@ export function PremiumHome() {
             <p className="pm-eyebrow">Questions</p>
             <h2 id="pm-faq-title">Before you <em>decide.</em></h2>
             <Link className="pm-textlink" href="/faq">All questions <Arrow /></Link>
+            <figure className="pm-faq-media">
+              <img src="/editorial/hospital-consultation.webp" alt="A doctor talking a patient through his questions in a bright consultation room" width={1536} height={1024} loading="lazy" decoding="async" />
+            </figure>
           </div>
           <div className="pm-faq-list">
             {faqs.map(([q, a]) => (
@@ -344,6 +340,16 @@ export function PremiumHome() {
                 <p>{a}</p>
               </details>
             ))}
+            <div className="pm-faq-ask" data-pm-reveal>
+              <div>
+                <p className="pm-faq-ask-title">Still have a question?</p>
+                <p>Your coordinator replies within a working day, on WhatsApp or by email.</p>
+              </div>
+              <div className="pm-faq-ask-actions">
+                <button type="button" className="pm-faq-ask-btn" data-open="enquire">Ask a coordinator <Arrow /></button>
+                <a className="pm-faq-ask-link" href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -360,6 +366,9 @@ export function PremiumHome() {
             <button type="button" className="pm-orb" data-open="enquire" data-magnetic="0.35">
               <span>Get a<br />Treatment Quote</span>
             </button>
+            <figure className="pm-close-media">
+              <img src="/editorial/share-reports.webp" alt="Hands holding scan reports beside a laptop, ready to share them" width={1536} height={1024} loading="lazy" decoding="async" />
+            </figure>
             <ul className="pm-contact">
               <li><a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp <Arrow /></a></li>
               <li><a href={SITE.phoneHref}>{SITE.phone} <Arrow /></a></li>

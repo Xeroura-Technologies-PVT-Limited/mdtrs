@@ -1,6 +1,6 @@
 import { SiteLink as Link } from "@/components/site/SiteLink";
 import type { EditorialPhoto } from "@/lib/care-photos";
-import { addresses, resolveScene, scenes } from "@/lib/motion/scenes";
+import { addresses, resolveScene } from "@/lib/motion/scenes";
 import { HeroPlate } from "./HeroPlate";
 
 type Crumb = { href: string; label: string };
@@ -23,7 +23,7 @@ export function PageHero({
 }) {
   const scene = resolveScene(crumbs?.at(-1)?.href ?? "/", "", addresses);
   return (
-    <section key={scene} className="phero has-art" data-hero-scene={scene} data-entry={scenes[scene].entry}>
+    <section key={scene} className="phero has-art" data-hero-scene={scene}>
       <div className="wrap">
         {crumbs && (
           <nav className="crumbs mono" aria-label="Breadcrumb">

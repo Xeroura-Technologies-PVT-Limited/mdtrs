@@ -3,12 +3,12 @@
 import { SiteLink as Link } from "@/components/site/SiteLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { adminPortalLink, doctorRegistrationLink, guestAccountLinks } from "./SiteAccountLinks";
-import { workspaceLinks } from "@/lib/portal-routes";
+import { adminPortalLink } from "./SiteAccountLinks";
 import { roleSiteNavigation } from "@/lib/portal-site-links";
 import { usePortalSession } from "@/components/portal/PortalSession";
 import { GUIDE_LINKS, NAV, SITE } from "@/lib/site";
 import { LogoLockup } from "./Logo";
+import { TreatmentsMenu, TreatmentsMobile } from "./TreatmentsMenu";
 
 const stops = NAV.filter((link) => link.href.includes("#"));
 const home = { href: "/", label: "Home", kicker: "" };
@@ -28,15 +28,86 @@ export function Header() {
     { title: role === "doctor" ? "Doctor resources" : "Patient resources", links: roleLinks.slice(3) },
     { title: "Explore Medtours", links: otherPages },
   ] : guestGroups;
-  const mobileLinks: MenuLink[] = portal ? [portal, ...roleLinks] : [home, ...NAV];
+  const mobileLinks: MenuLink[] = portal ? [portal, ...roleLinks] : [home, ...NAV.filter(link => !link.href.includes("#"))];
   const [open, setOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
   const [stop, setStop] = useState("");
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const dropdown = useRef<HTMLDetailsElement>(null);
   const login = useRef<HTMLDivElement>(null);
   const loginTrigger = useRef<HTMLButtonElement>(null);
+  const bar = useRef<HTMLElement>(null);
+  const menuOpen = useRef(false);
+  menuOpen.current = open || loginOpen || megaOpen;
+
+  // Floating header, the same on every page: a transparent full-width bar at the very top.
+  // Scrolling (either way) first shrinks it, visibly and smoothly, into the pill; then the pill
+  // slides away. It comes back only once scrolling stops (or straight away when a menu is open
+  // or focus is inside it), and opens out into the full bar again at the very top.
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const morphMs = 420;
+    let lastY = window.scrollY, frame = 0, idle = 0, morph = 0, morphing = false;
+    const show = () => {
+      window.clearTimeout(morph);
+      morphing = false;
+      if (window.scrollY >= 12) el.setAttribute("data-pill", "");
+      el.removeAttribute("data-hidden");
+    };
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const atTop = y < 12;
+      const down = y > lastY + 1;
+      const up = y < lastY - 1;
+      lastY = y;
+      window.clearTimeout(idle);
+      if (atTop) {
+        window.clearTimeout(morph);
+        morphing = false;
+        el.removeAttribute("data-hidden");
+        el.removeAttribute("data-pill");
+        return;
+      }
+      // Keyboard focus inside the header keeps it in view; a link merely clicked with the mouse
+      // (the logo after going home, say) keeps focus too, but must not pin the header.
+      if (menuOpen.current || el.querySelector(":focus-visible")) { show(); return; }
+      if (down || up) {
+        if (!el.hasAttribute("data-pill")) {
+          // Shrink into the pill in view, then slide it away once the shape has settled.
+          el.setAttribute("data-pill", "");
+          morphing = true;
+          morph = window.setTimeout(() => { morphing = false; if (window.scrollY >= 12) el.setAttribute("data-hidden", ""); }, morphMs);
+        } else if (!morphing) {
+          el.setAttribute("data-hidden", "");
+        }
+      }
+      idle = window.setTimeout(show, 260);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const onFocus = () => { if (el.querySelector(":focus-visible")) show(); };
+    // After navigating by a mouse click, drop the clicked header link's focus.
+    const onRoute = () => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && el.contains(active) && !active.matches(":focus-visible")) active.blur();
+      lastY = window.scrollY;
+    };
+    window.addEventListener("mt:locationchange", onRoute);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    el.addEventListener("focusin", onFocus);
+    if (window.scrollY >= 12) el.setAttribute("data-pill", "");
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("mt:locationchange", onRoute);
+      el.removeEventListener("focusin", onFocus);
+      cancelAnimationFrame(frame);
+      window.clearTimeout(idle);
+      window.clearTimeout(morph);
+    };
+  }, []);
 
   function closeMenu() {
     setOpen(false);
@@ -144,14 +215,17 @@ export function Header() {
   );
 
   return (
-    <header className="hdr" id="hdr">
+    <header className={pathname === "/" ? "hdr hdr-over" : "hdr hdr-over hdr-light"} id="hdr" ref={bar}>
       <div className="wrap">
         <Link className="logo" href="/" onClick={() => setOpen(false)}>
-          <LogoLockup /><span className="sr-only"> home</span>
+          <LogoLockup animated /><span className="sr-only"> home</span>
         </Link>
         <nav className="desk-nav" aria-label="Main navigation">
-          {(portal ? [portal, ...roleLinks.slice(0, 3)] : [home, NAV[0]]).map(plainLink)}
-          <details className="nav-drop" ref={dropdown} onKeyDown={(event) => {
+          {portal ? [portal, ...roleLinks.slice(0, 3)].map(plainLink) : <>
+            {plainLink(home)}
+            <TreatmentsMenu current={current(NAV[0].href)} onOpenChange={setMegaOpen} />
+          </>}
+          {role && <details className="nav-drop" ref={dropdown} onKeyDown={(event) => {
             if (event.key === "Escape" && dropdown.current?.open) {
               dropdown.current.open = false;
               dropdown.current.querySelector("summary")?.focus();
@@ -169,43 +243,15 @@ export function Header() {
                   }}>{label}<span aria-hidden="true">↗</span></Link>)}
                 </div>)}
             </div>
-          </details>
+          </details>}
           {!role && NAV.filter(link => !link.href.includes("#") && link.href !== NAV[0].href).map(plainLink)}
         </nav>
         <div className="hdr-actions">
-          <div className="hdr-login" ref={login} onKeyDown={event => {
-            if (loginOpen && event.key === "Escape") {
-              event.preventDefault();
-              closeLogin();
-            }
-          }}>
-            <button type="button" className="btn login-toggle" ref={loginTrigger}
-              aria-controls="header-login-choices" aria-expanded={loginOpen}
-              aria-label={account.user ? `Account menu for ${accountLabel}` : undefined}
-              onClick={() => { setOpen(false); setLoginOpen(value => !value); }}>
-              {account.user ? <span className="account-label">{accountLabel}</span> : "Login / Register"}
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
-            </button>
-            <nav id="header-login-choices" className={`drop-links login-choices${account.user ? " account-choices" : ""}`}
-              aria-label={account.user ? "Your account" : "Login or register"} hidden={!loginOpen}>
-              {account.user ? <>
-                <div className="account-summary">
-                  <strong>{accountLabel}</strong>
-                  {account.isAdmin ? <span>Administrator</span> : role && <span>{role === "doctor" ? "Doctor" : "Patient"}</span>}
-                </div>
-                {(account.isAdmin ? [adminPortalLink] : role ? workspaceLinks(role) : [{ href: "/portal", label: "Open portal" }]).map(({ href, label }) =>
-                  <Link key={href} href={href} onClick={closeLogin}>{label}</Link>)}
-                {role === "patient" && <Link href={doctorRegistrationLink.href}
-                  aria-current={current(doctorRegistrationLink.href)} onClick={closeLogin}>{doctorRegistrationLink.label}</Link>}
-                <button type="button" disabled={account.signingOut} onClick={async () => {
-                  if (await account.signOut()) closeLogin();
-                }}>{account.signingOut ? "Signing out…" : "Sign out"}</button>
-                {account.signOutError && <p role="alert">Couldn’t sign out. Try again.</p>}
-              </> : guestAccountLinks.map(({ href, label }) => (
-                <Link key={href} href={href} aria-current={current(href)} onClick={closeLogin}>{label}</Link>
-              ))}
-            </nav>
-          </div>
+          {account.user
+            ? <Link className="btn hdr-login-link" href={portal?.href ?? "/portal"} aria-current={portal && current(portal.href) ? "page" : undefined}>
+                <span className="account-label">{accountLabel}</span>
+              </Link>
+            : <Link className="btn hdr-login-link" href="/login/patient" aria-current={pathname.startsWith("/login") || pathname.startsWith("/register") ? "page" : undefined}>Login</Link>}
           {role === "doctor"
             ? <Link className="btn hdr-cta" href="/contact">Contact care team <span aria-hidden="true">↗</span></Link>
             : <button className="btn hdr-cta" type="button" data-open="enquire">Get a Treatment Quote <span aria-hidden="true">↗</span></button>}
@@ -220,6 +266,7 @@ export function Header() {
         <div className="wrap">
           <nav aria-label="Mobile navigation">
             {mobileLinks.map(({href,label,kicker}) => <Link href={href} key={href} aria-current={current(href)} prefetch={open ? null : false} onClick={closeMenu}>{label}{kicker && <span>{kicker}</span>}</Link>)}
+            {!role && <TreatmentsMobile prefetch={open} />}
             <div className="mobile-guides"><p className="mono">{role ? "Explore Medtours" : "Explore our guides"}</p>
               {otherPages.map(({href,label}) => <Link href={href} key={href} aria-current={current(href)} prefetch={open ? null : false} onClick={closeMenu}>{label}<span aria-hidden="true">↗</span></Link>)}
             </div>

@@ -1,44 +1,56 @@
-const WING =
-  "M110 68 Q152 64 196 24 Q178 76 110 84Z M110 89 Q148 88 184 58 Q166 100 110 104Z M110 109 Q140 110 170 90 Q154 122 110 121Z";
-const SNAKE_A = "M124 124 Q72 126 70 142 Q70 156 100 160 Q132 164 132 180 Q130 194 100 198 Q82 200 82 210 Q84 220 100 224";
-const SNAKE_B = "M76 124 Q128 126 130 142 Q130 156 100 160 Q68 164 68 180 Q70 194 100 198 Q118 200 118 210 Q116 220 100 224";
+import { useId } from "react";
 
-/** Winged caduceus: three-feather wings, staff and two woven serpents.
- *  Colours come from CSS variables so the header can switch them when the menu opens. */
-export function LogoMark({ className }: { className?: string }) {
+const BEAT = "M8 100H61L75 70L93 136L111 48L126 100H154";
+/* A chunky plane flying right, drawn around (0,0) so it stays legible at header size. */
+const PLANE =
+  "M-21 -3H13Q21 -3 23 0Q21 3 13 3H-21Z M1 -2.5L-9 -18H-3L11 -2.5Z M1 2.5L-9 18H-3L11 2.5Z M-14 -2.5L-21 -10H-16.5L-8 -2.5Z M-14 2.5L-21 10H-16.5L-8 2.5Z";
+const PLANE_AT = "translate(172 100)";
+
+/* The plane's route: the heartbeat, continued to where the plane rests. */
+const FLIGHT = "M8 100H61L75 70L93 136L111 48L126 100H172";
+
+/** Heartbeat globe: a globe whose heartbeat line runs out of the circle and becomes a plane.
+ *  inks = globe ring and meridian, acc = heartbeat line, accf = plane.
+ *  The mask opens a small gap in the globe wherever the line or plane crosses it.
+ *  animated: the plane flies the heartbeat, drawing the line behind it, then the line
+ *  clears and the flight starts again (see .mt-fly in brand-outfit.css). */
+export function LogoMark({ className, animated = false }: { className?: string; animated?: boolean }) {
+  // Unique per copy: a mask id shared with a hidden copy (e.g. the closed mobile menu) would not paint.
+  const gap = `mt-gap-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const route = { offsetPath: `path("${FLIGHT}")` };
+  const line = ({ className: cls, ...props }: React.SVGProps<SVGPathElement>) =>
+    animated
+      ? <path d={FLIGHT} pathLength={1} className={cls ? `mt-fly-line ${cls}` : "mt-fly-line"} {...props} />
+      : <path d={BEAT} className={cls} {...props} />;
+  const plane = (props: React.SVGProps<SVGPathElement>) =>
+    animated
+      ? <g className="mt-fly-plane" style={route}><path d={PLANE} {...props} /></g>
+      : <path d={PLANE} transform={PLANE_AT} {...props} />;
   return (
-    <svg viewBox="-20 0 240 240" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 200 200" aria-hidden="true" className={[className, animated && "mt-fly"].filter(Boolean).join(" ") || undefined}>
       <defs>
-        <clipPath id="mt-weave">
-          <rect x="60" y="184" width="80" height="24" />
-        </clipPath>
+        <mask id={gap} maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+          <rect width="200" height="200" fill="#fff" />
+          {line({ fill: "none", stroke: "#000", strokeWidth: 23, strokeLinecap: "round", strokeLinejoin: "round" })}
+          {plane({ fill: "#000", stroke: "#000", strokeWidth: 7, strokeLinejoin: "round" })}
+        </mask>
       </defs>
-      <path className="ink" d={WING} />
-      <path className="ink" d={WING} transform="translate(200 0) scale(-1 1)" />
-      <rect className="ink" x="95" y="44" width="10" height="188" rx="5" />
-      <g fill="none" strokeLinecap="round">
-        <path className="cut" d={SNAKE_A} strokeWidth="18" />
-        <path className="acc" d={SNAKE_A} strokeWidth="9" />
-        <path className="cut" d={SNAKE_B} strokeWidth="18" />
-        <path className="inks" d={SNAKE_B} strokeWidth="9" />
-        <g clipPath="url(#mt-weave)">
-          <path className="cut" d={SNAKE_A} strokeWidth="18" />
-          <path className="acc" d={SNAKE_A} strokeWidth="9" />
-        </g>
+      <g fill="none" mask={`url(#${gap})`}>
+        <ellipse className="inks" cx="100" cy="100" rx="33" ry="62" strokeWidth="6" opacity=".5" />
+        <circle className="inks" cx="100" cy="100" r="72" strokeWidth="13" />
       </g>
-      <circle className="accf" cx="100" cy="30" r="13" />
-      <circle className="accf" cx="126" cy="124" r="8.5" />
-      <circle className="ink" cx="74" cy="124" r="8.5" />
+      {line({ className: "acc", fill: "none", strokeWidth: 12, strokeLinecap: "round", strokeLinejoin: "round" })}
+      {plane({ className: "accf" })}
     </svg>
   );
 }
 
-export function LogoLockup() {
+export function LogoLockup({ animated = false }: { animated?: boolean }) {
   return (
     <>
-      <LogoMark />
+      <LogoMark animated={animated} />
       <span>
-        <b>medt<i className="logo-o">o</i>urs</b>
+        <b>medt<i className="logo-o">o</i>urs<span className="logo-tld">.in</span></b>
         <small>Your family is not left waiting.</small>
       </span>
     </>
@@ -50,6 +62,12 @@ export function SvgDefs() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
       <defs>
+        {/* Clean outline text: Outfit's variable glyphs are built from overlapping parts, so a
+            text-stroke draws every inner seam. This traces only the outer edge of the filled letters. */}
+        <filter id="mt-outline" x="-5%" y="-5%" width="110%" height="110%">
+          <feMorphology in="SourceAlpha" operator="erode" radius="1.2" result="inner" />
+          <feComposite in="SourceGraphic" in2="inner" operator="out" />
+        </filter>
         <path
           id="plane"
           d="M12 2c.8 0 1.2 1 1.2 2v5.5L21 14v2l-7.8-2.5v5l2.3 1.8V22L12 21l-3.5 1v-1.7l2.3-1.8v-5L3 16v-2l7.8-4.5V4c0-1 .4-2 1.2-2z"

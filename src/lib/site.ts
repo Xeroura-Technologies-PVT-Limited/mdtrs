@@ -11,10 +11,13 @@ export const SITE = {
   description:
     "Medical travel to India for international guests and the companions who travel with them. Accredited hospitals, an itemised estimate before you fly, and one coordinator from visa to recovery.",
   founder: "Dr. Ravi Teja",
-  phone: "+91 99856 66688",
-  phoneHref: "tel:+919985666688",
-  whatsapp: "https://wa.me/919985666688",
-  email: "drravitejabuddha@gmail.com",
+  phone: "+91 96669 93535",
+  phoneHref: "tel:+919666993535",
+  whatsapp: "https://wa.me/919666993535",
+  /** General enquiries and information. */
+  email: "info@medtoursin.com",
+  /** Help for existing patients and portal users. */
+  supportEmail: "support@medtoursin.com",
 };
 
 export type NavLink = { href: string; label: string; kicker: string };

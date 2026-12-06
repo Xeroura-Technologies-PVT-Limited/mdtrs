@@ -25,6 +25,7 @@ export default function FaqPage() {
         eyebrow="Questions"
         title={<>Good <em>to</em> know</>}
         lead="Can't find your answer here? Your coordinator replies within a working day."
+        photo={{ src: "/editorial/hospital-consultation.webp", width: 1536, height: 1024, alt: "A doctor answering a patient's questions across her desk." }}
       />
       <section className="band b-paper pad faq">
         <div className="wrap faq-page">
