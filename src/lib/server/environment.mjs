@@ -49,7 +49,9 @@ export function readPublicEnvironment(env = process.env) {
   const stage = getStage(env);
   parseAttachmentLimit(env.NEXT_PUBLIC_ENQUIRY_MAX_MIB);
   const deployed = stage === "staging" || stage === "production";
-  if (deployed || env.NEXT_PUBLIC_SITE_URL) checkOrigin("NEXT_PUBLIC_SITE_URL", env.NEXT_PUBLIC_SITE_URL, deployed);
+  // Optional until the hosted services are set up: the site falls back to its public address
+  // (src/lib/site.ts), and without Supabase the portal and enquiry storage show as unavailable.
+  if (env.NEXT_PUBLIC_SITE_URL) checkOrigin("NEXT_PUBLIC_SITE_URL", env.NEXT_PUBLIC_SITE_URL, deployed);
   for (const [name, value] of Object.entries(env)) {
     if (value && name.startsWith("NEXT_PUBLIC_") && (value.startsWith("sb_secret_") || keyRole(value) === "service_role")) {
       throw new Error(`${name} contains a server-only Supabase key. Use a publishable or legacy anon key in the browser.`);
@@ -58,7 +60,7 @@ export function readPublicEnvironment(env = process.env) {
   const url = env.NEXT_PUBLIC_SUPABASE_URL;
   const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let supabaseUrl = "";
-  if (deployed || url || key) {
+  if (url || key) {
     if (!url || !key) throw new Error("Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY together.");
     supabaseUrl = checkOrigin("NEXT_PUBLIC_SUPABASE_URL", url, deployed);
     if (!key.startsWith("sb_publishable_") && keyRole(key) !== "anon") {
@@ -81,8 +83,5 @@ export function readRuntimeEnvironment(env = process.env) {
   const emailDelivery = Boolean(env.RESEND_API_KEY && addressPattern.test(senderAddress) && getEnquiryRecipients(env.ENQUIRY_TO).length);
   if (env.RESEND_API_KEY && !emailDelivery) throw new Error("Set ENQUIRY_FROM and valid ENQUIRY_TO addresses for Resend delivery.");
   const enquiriesConfigured = Boolean(serverKey || emailDelivery);
-  if ((publicSettings.stage === "staging" || publicSettings.stage === "production") && !enquiriesConfigured) {
-    throw new Error("Configure SUPABASE_SECRET_KEY for enquiry storage or RESEND_API_KEY, ENQUIRY_FROM and ENQUIRY_TO for email delivery.");
-  }
   return { ...publicSettings, enquiriesConfigured, enquiryStorage: Boolean(serverKey), enquiryEmail: emailDelivery };
 }

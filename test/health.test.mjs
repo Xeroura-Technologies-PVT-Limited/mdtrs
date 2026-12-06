@@ -11,11 +11,11 @@ const settings = {
   SUPABASE_SECRET_KEY: "sb_secret_fixture",
 };
 
-test("local marketing pages can start without services, while deployed stages require configuration", () => {
+test("pages can start without services until they are configured; partial configuration is rejected", () => {
   assert.equal(readRuntimeEnvironment({}).supabaseUrl, "");
-  assert.throws(() => readRuntimeEnvironment({ APP_ENV: "staging" }), /NEXT_PUBLIC_SITE_URL/);
+  assert.equal(readRuntimeEnvironment({ APP_ENV: "production" }).enquiriesConfigured, false);
   assert.throws(() => readRuntimeEnvironment({ ...settings, NEXT_PUBLIC_SUPABASE_URL: "" }), /SUPABASE_URL/);
-  assert.throws(() => readRuntimeEnvironment({ ...settings, SUPABASE_SECRET_KEY: "" }), /enquiry/);
+  assert.equal(readRuntimeEnvironment({ ...settings, SUPABASE_SECRET_KEY: "" }).enquiriesConfigured, false);
   assert.equal(readRuntimeEnvironment({ ...settings, SUPABASE_SECRET_KEY: "", RESEND_API_KEY: "fixture", ENQUIRY_FROM: "care@example.org", ENQUIRY_TO: "ops@example.org" }).enquiriesConfigured, true);
 });
 
