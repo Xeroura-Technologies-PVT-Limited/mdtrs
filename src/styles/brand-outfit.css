@@ -188,3 +188,11 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -.035em; line-height: 1; }
 .pm .pm-faq-ask-btn:hover { background: var(--pm-gold-light); }
 .pm .pm-faq-ask-link { color: #f7f3ea; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #f7f3ea66; }
 .pm .pm-faq-list details:last-of-type { border-bottom: 1px solid var(--pm-line); }
+/* Manifesto on short laptop screens (e.g. 1366x768 at 125-150% scaling):
+   size the statement by height as well as width, and keep it clear of the
+   floating header, so the opening line and the founder's name always fit. */
+@media (min-width: 901px) {
+  .pm .pm-manifesto .pm-sticky { padding-block: calc(var(--header-height) + 12px) 24px; box-sizing: border-box; }
+  .pm .pm-manifesto-text { font-size: clamp(1.6rem, min(3.9vw, 6.4svh), 4.4rem); }
+  .pm-manifesto .pm-sign { margin-top: clamp(14px, 4svh, 44px); }
+}
