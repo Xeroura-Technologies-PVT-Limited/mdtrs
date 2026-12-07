@@ -16,6 +16,7 @@ export function TreatmentsMenu({ current, onOpenChange }: { current?: "page" | "
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
   const category = TREATMENT_MENU[active];
 
@@ -48,6 +49,24 @@ export function TreatmentsMenu({ current, onOpenChange }: { current?: "page" | "
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  // The wheel over the panel scrolls the list under the pointer and never the page behind it
+  // (the home page's smooth wheel scrolling would otherwise take the event).
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const list = (event.target as Element).closest<HTMLElement>(".mega-main, .mega-side");
+      if (!list) return;
+      const unit = event.deltaMode === 1 ? 36 : event.deltaMode === 2 ? list.clientHeight : 1;
+      list.scrollTop += event.deltaY * unit;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
   const show = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setOpen(true), 70); };
   const hide = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setOpen(false), 220); };
 
@@ -61,7 +80,7 @@ export function TreatmentsMenu({ current, onOpenChange }: { current?: "page" | "
         aria-label="Treatments by speciality" onClick={() => { window.clearTimeout(timer.current); setOpen(value => !value); }}>
         {chevron}
       </button>
-      <div className="mega-panel" id="treatments-menu" inert={!open} aria-hidden={!open}>
+      <div className="mega-panel" id="treatments-menu" ref={panel} data-no-smooth="" inert={!open} aria-hidden={!open}>
         <div className="mega-in">
           <div className="mega-side">
             <p className="mega-kicker">Specialities</p>

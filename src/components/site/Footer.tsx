@@ -3,10 +3,6 @@ import { SITE, TREATMENTS } from "@/lib/site";
 import { FooterPortalLinks } from "./SiteAccountLinks";
 import { LogoMark } from "./Logo";
 
-const Arrow = () => (
-  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-);
-
 export function Footer() {
   const year = new Date().getFullYear();
   const tel = `tel:${SITE.phone.replace(/[^+\d]/g, "")}`;
@@ -18,17 +14,12 @@ export function Footer() {
             <p className="ft-intro">
               International medical travel to India, for guests and the companions who travel with them.
             </p>
-            <div className="ft-actions">
-              <button className="ft-btn ft-btn-gold" data-open="enquire" type="button">Get a treatment quote <Arrow /></button>
-              <a className="ft-btn" href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
-            </div>
           </div>
 
           <div className="ft-reach">
             <p className="ft-label">Speak to a coordinator</p>
             <a className="ft-big" href={tel}>{SITE.phone}</a>
             <a className="ft-mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-            <a className="ft-mail" href={`mailto:${SITE.supportEmail}`}>Support: {SITE.supportEmail}</a>
           </div>
         </div>
 

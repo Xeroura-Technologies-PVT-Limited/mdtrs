@@ -112,3 +112,7 @@
 main:not(:has(.pm)) { padding-top: calc(var(--header-height) + 1px); }
 main:not(:has(.pm)) > .phero:first-child { margin-top: calc(-1 * (var(--header-height) + 1px)); padding-top: calc(var(--header-height) + 1px); }
 @media (prefers-reduced-motion: reduce) { .hdr, .hdr > .wrap, .hdr .logo svg, .hdr .logo small { transition: none; } }
+
+/* Logo accent = the gold of the "Get a Treatment Quote" button (was apricot #f2a23a): the
+   heartbeat line, the plane and the "o" in the wordmark, in the header, footer and favicon. */
+:root { --mt-apricot: #d4ad66; }

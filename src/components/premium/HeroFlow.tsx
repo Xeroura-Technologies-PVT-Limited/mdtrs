@@ -16,6 +16,7 @@ const FRAG = `
 precision highp float;
 uniform vec2 r; uniform float t;
 uniform vec3 c0; uniform vec3 c1; uniform vec3 c2; uniform vec3 c3;
+float sq(float x){ return x*x; }   // pow(x, 2.0) is undefined for x < 0 on many GPUs
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
   return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -29,16 +30,16 @@ void main(){
   // A gentle arc, so it drapes like fabric rather than shining like a beam.
   float arc = 0.22 * (along - 0.55) * (along - 0.55) - 0.02;
   float a = across + bend + arc;
-  float band = exp(-pow(a / 0.24, 2.0));
+  float band = exp(-sq(a / 0.24));
   // Parallel folds of the silk: smooth sines whose phase drifts slowly along the ribbon.
   float ph = n(vec2(along*1.6 + T*0.8, 7.0)) * 2.2;
   float f1 = 0.5 + 0.5 * sin(a * 26.0 + ph + t*0.18);
   float f2 = 0.5 + 0.5 * sin(a * 47.0 - ph*1.3 - t*0.11 + along*2.0);
-  float folds = 0.6 * pow(f1, 3.0) + 0.4 * pow(f2, 4.0);
+  float folds = 0.6 * f1*f1*f1 + 0.4 * sq(f2*f2);
   // A soft sheen that glides up and down the length of the ribbon.
-  float sheen = exp(-pow((along - (0.56 + 0.2*sin(t*0.09))) / 0.32, 2.0));
+  float sheen = exp(-sq((along - (0.56 + 0.2*sin(t*0.09))) / 0.32));
   float I = band * (0.28 + 0.55*folds) * (0.55 + 0.65*sheen);
-  I += exp(-pow(a / 0.07, 2.0)) * sheen * 0.42;    // the bright crest of the fold
+  I += exp(-sq(a / 0.07)) * sheen * 0.42;    // the bright crest of the fold
   I *= smoothstep(0.0, 0.4, along);                // fade out towards the bottom left copy
   vec3 col = mix(c0, c1, smoothstep(0.0, 0.3, I));
   col = mix(col, c2, smoothstep(0.25, 0.7, I));
