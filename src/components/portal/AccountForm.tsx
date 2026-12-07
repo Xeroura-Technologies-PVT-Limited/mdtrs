@@ -9,6 +9,7 @@ import { maxAccountNameLength } from "@/lib/portal-identity";
 import { loginDestination } from "@/lib/portal-routes";
 import { portalLogins, type PortalRole } from "@/lib/portal-roles";
 import { LicenseFields, readLicense } from "./DoctorApplication";
+import { GoogleSignIn } from "./GoogleSignIn";
 import styles from "./access.module.css";
 
 type Mode = "signin" | "signup" | "reset";
@@ -180,19 +181,8 @@ function CredentialsForm({ client, role, registration, linkError }: EntryProps &
       {linkError && !dismissedLinkError && <p role="alert" className={styles.error}>This email link could not be opened. Sign in or request a new link.</p>}
       {notice && <p role="status" className={styles.notice}>{notice}</p>}
       {role === "patient" && mode !== "reset" && <>
-        <button type="button" className={`btn btn-ghost ${styles.google}`} disabled={busy || !client} onClick={async () => {
-          if (!client || busy) return;
-          setError("");
-          setBusy(true);
-          const { error } = await client.auth.signInWithOAuth({
-            provider: "google",
-            options: { redirectTo: new URL(next ? loginDestination("patient", next) : "/portal", window.location.origin).href },
-          });
-          if (error) { setError(error.message || "Google sign-in isn’t available right now. Use your email instead."); setBusy(false); }
-        }}>
-          <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
-          Continue with Google
-        </button>
+        <GoogleSignIn client={client} busy={busy} setBusy={setBusy} setError={setError}
+          redirectTo={() => new URL(next ? loginDestination("patient", next) : "/portal", window.location.origin).href} />
         <p className={styles.divider}><span>or use your email</span></p>
       </>}
       <form onSubmit={submit} className={styles.form} aria-busy={busy}>
