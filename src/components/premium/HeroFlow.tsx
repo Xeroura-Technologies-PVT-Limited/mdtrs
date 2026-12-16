@@ -13,11 +13,17 @@ const STOPS = ["#06120f", "#1d4a3f", "#9fbfae", "#f7f3ea"];
 const VERT = `attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
 
 const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 r; uniform float t;
 uniform vec3 c0; uniform vec3 c1; uniform vec3 c2; uniform vec3 c3;
 float sq(float x){ return x*x; }   // pow(x, 2.0) is undefined for x < 0 on many GPUs
-float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Hash without sin(): sin() of large numbers loses precision on many GPUs, and the
+// old sin hash then broke along one straight diagonal (127x + 311y = const) across the hero.
+float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
   return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
 void main(){
@@ -46,7 +52,7 @@ void main(){
   col = mix(col, c3, smoothstep(0.62, 1.05, I));
   float v = length((uv - vec2(0.62, 0.55)) * vec2(1.0, 1.2));
   col *= 1.0 - 0.35 * smoothstep(0.45, 1.0, v);   // deepen the corners towards black
-  col += (h(gl_FragCoord.xy + fract(t*7.0)*91.0) - 0.5) * 0.05;   // fine film grain
+  col += (h(mod(gl_FragCoord.xy, 512.0) + floor(fract(t*7.0)*64.0)*7.0) - 0.5) * 0.05;   // fine film grain, small inputs
   gl_FragColor = vec4(col, 1.0);
 }`;
 
