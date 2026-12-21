@@ -17,8 +17,8 @@ export function Closing() {
           <p className="lead">Share your reports today. A doctor reviews them and sends a plan and an itemised estimate within 48 hours.</p>
           <div className="quote-actions">
             <div className="quote-slide" ref={slide}>
-              <span>Slide for a treatment quote</span>
-              <button className="quote-knob" type="button" aria-label="Get a Treatment Quote"
+              <span>Slide to schedule a call</span>
+              <button className="quote-knob" type="button" aria-label="Schedule a call"
                 onPointerDown={(e) => {
                   if (e.button !== 0 || !slide.current) return;
                   drag.current = { start: e.clientX, moved: false, max: slide.current.clientWidth - e.currentTarget.offsetWidth - 8 };

@@ -10,7 +10,7 @@ export function CtaBand({ title, lead, care }: { title?: React.ReactNode; lead?:
           <p className="lead">{lead ?? "Share your reports and receive a doctor-reviewed plan and an itemised estimate within 48 hours."}</p>
           <div className="ctas">
             <button className="btn btn-solid" data-open="enquire" data-care={care} type="button">
-              Get a Treatment Quote
+              Schedule a call
             </button>
             <a className="btn btn-ghost" href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">
               WhatsApp {SITE.phone}

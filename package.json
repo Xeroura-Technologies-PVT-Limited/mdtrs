@@ -9,6 +9,7 @@
     "start": "next start",
     "db:migrate": "node scripts/flyway/migrate.mjs",
     "db:seed": "node scripts/seed-local.mjs",
+    "calendar:auth": "node scripts/google-calendar-auth.mjs",
     "test": "node --test test/*.test.mjs",
     "test:e2e": "node scripts/test-e2e.mjs",
     "lint": "eslint src scripts test",

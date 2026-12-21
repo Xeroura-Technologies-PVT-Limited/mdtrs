@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SiteLink as Link } from "@/components/site/SiteLink";
-import { TREATMENT_MENU } from "@/lib/treatment-menu";
+import { TREATMENT_MENU, categoryGroups, procedureCount } from "@/lib/treatment-menu";
 
 const chevron = <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>;
 
@@ -91,7 +91,7 @@ export function TreatmentsMenu({ current, onOpenChange }: { current?: "page" | "
                     aria-controls="treatments-menu-list"
                     onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)}>
                     <span>{c.name}</span>
-                    <small>{c.procedures.length}</small>
+                    <small>{procedureCount(c)}</small>
                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
                   </button>
                 </li>
@@ -102,18 +102,23 @@ export function TreatmentsMenu({ current, onOpenChange }: { current?: "page" | "
             </Link>
           </div>
           <div className="mega-main" id="treatments-menu-list" key={category.id}>
-            <p className="mega-kicker">{category.procedures.length} procedures</p>
+            <p className="mega-kicker">{procedureCount(category)} procedures</p>
             <h3>{category.name}</h3>
             {category.blurb && <p className="mega-blurb">{category.blurb}</p>}
-            <ul className="mega-procs">
-              {category.procedures.map(p => (
-                <li key={p}>
-                  <button type="button" data-open="enquire" data-care={category.care} data-procedure={`${p} (${category.name})`}>
-                    <span>{p}</span><i aria-hidden="true">↗</i>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {categoryGroups(category).map(group => (
+              <section key={group.name ?? category.id} className="mega-group">
+                {group.name && <h4>{group.name}</h4>}
+                <ul className="mega-procs">
+                  {group.procedures.map(p => (
+                    <li key={p}>
+                      <button type="button" data-open="enquire" data-care={group.care} data-procedure={`${p} (${category.name})`}>
+                        <span>{p}</span><i aria-hidden="true">↗</i>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
             <p className="mega-note">Pick a procedure to ask our doctors about it. We reply within one working day.</p>
           </div>
         </div>
@@ -129,12 +134,17 @@ export function TreatmentsMobile({ prefetch }: { prefetch?: boolean }) {
       <p className="mono">Treatments by speciality</p>
       {TREATMENT_MENU.map(c => (
         <details key={c.id}>
-          <summary>{c.short}<small>{c.procedures.length}</small></summary>
-          <ul>
-            {c.procedures.map(p => (
-              <li key={p}><button type="button" data-open="enquire" data-care={c.care} data-procedure={`${p} (${c.name})`}>{p}</button></li>
-            ))}
-          </ul>
+          <summary>{c.short}<small>{procedureCount(c)}</small></summary>
+          {categoryGroups(c).map(group => (
+            <div key={group.name ?? c.id}>
+              {group.name && <p className="mobile-treat-group">{group.name}</p>}
+              <ul>
+                {group.procedures.map(p => (
+                  <li key={p}><button type="button" data-open="enquire" data-care={group.care} data-procedure={`${p} (${c.name})`}>{p}</button></li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </details>
       ))}
       <Link className="mobile-treat-all" href="/treatments" prefetch={prefetch ? null : false}

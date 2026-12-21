@@ -74,7 +74,7 @@ main:not(:has(.pm)) h3 { font-weight: 600; letter-spacing: -.035em; }
 .form-card { background: #fff; border: 1px solid color-mix(in srgb, var(--aubergine) 8%, transparent); border-top: 1px solid color-mix(in srgb, var(--aubergine) 8%, transparent); border-radius: 28px; box-shadow: 0 40px 80px -50px rgb(18 48 44 / .5); }
 :is(main, .modal) .field :is(input, select, textarea) { border-radius: 12px; border-color: color-mix(in srgb, var(--aubergine) 18%, transparent); background: var(--mt-ivory); transition: border-color .18s, box-shadow .18s, background .18s; }
 :is(main, .modal) .field :is(input, select, textarea):focus { background: #fff; border-color: var(--aubergine); }
-:is(main, .modal) .seg label { border-radius: 12px; }
+:is(main, .modal) .seg label, :is(main, .modal) .slot { border-radius: 12px; }
 :is(main, .modal) .seg label:has(input:checked) { border-color: var(--aubergine); background: #fff; }
 :is(main, .modal) .field input::file-selector-button { border-radius: 999px; padding-inline: 12px; }
 

@@ -1,5 +1,29 @@
 /** Specialities and procedures shown in the header's Treatments menu. Each procedure opens the enquiry form. */
-export type TreatmentCategory = { id: string; name: string; short: string; blurb?: string; care: string; procedures: string[] };
+export type TreatmentGroup = { name: string; care?: string; procedures: string[] };
+export type TreatmentCategory = {
+  id: string;
+  name: string;
+  short: string;
+  blurb?: string;
+  care: string;
+  procedures?: string[];
+  groups?: TreatmentGroup[];
+};
+
+export function categoryGroups(category: TreatmentCategory) {
+  if (category.groups?.length) {
+    return category.groups.map((group) => ({
+      name: group.name,
+      care: group.care ?? category.care,
+      procedures: group.procedures,
+    }));
+  }
+  return [{ name: undefined as string | undefined, care: category.care, procedures: category.procedures ?? [] }];
+}
+
+export function procedureCount(category: TreatmentCategory) {
+  return categoryGroups(category).reduce((total, group) => total + group.procedures.length, 0);
+}
 
 export const TREATMENT_MENU: TreatmentCategory[] = [
   {
@@ -181,6 +205,224 @@ export const TREATMENT_MENU: TreatmentCategory[] = [
       "Recurrent Pregnancy Loss Evaluation",
       "Fertility Preservation Before Cancer Treatment",
       "Donor Egg and Donor Sperm Programs, where legally permitted",
+    ],
+  },
+  {
+    id: "cardiology",
+    name: "Cardiology Procedures",
+    short: "Cardiology",
+    blurb: "Heart tests, catheter procedures and cardiac surgery, arranged with cardiology teams at accredited hospitals.",
+    care: "Medical",
+    groups: [
+      {
+        name: "Diagnostic Cardiology Procedures",
+        care: "Medical",
+        procedures: [
+          "ECG (Electrocardiogram)",
+          "2D Echocardiography",
+          "3D Echocardiography",
+          "Stress Echocardiography",
+          "Treadmill Test (TMT)",
+          "Holter Monitoring (24-72 Hours)",
+          "Ambulatory Blood Pressure Monitoring (ABPM)",
+          "Cardiac CT Scan",
+          "CT Coronary Angiography",
+          "Cardiac MRI",
+          "Diagnostic Coronary Angiography",
+          "Electrophysiology Study (EPS)",
+          "Nuclear Cardiac Imaging",
+          "Myocardial Perfusion Scan",
+          "Fractional Flow Reserve (FFR)",
+          "Intravascular Ultrasound (IVUS)",
+          "Optical Coherence Tomography (OCT)",
+        ],
+      },
+      {
+        name: "Interventional Cardiology Procedures",
+        care: "Surgical",
+        procedures: [
+          "Coronary Angioplasty (PTCA)",
+          "Coronary Stenting",
+          "Drug-Eluting Stent (DES) Placement",
+          "Primary Angioplasty for Heart Attack",
+          "Complex Coronary Angioplasty",
+          "Chronic Total Occlusion (CTO) Angioplasty",
+          "Rotablation",
+          "Intravascular Lithotripsy (IVL)",
+          "Left Main Coronary Angioplasty",
+          "Bifurcation Stenting",
+          "Balloon Valvotomy",
+          "Mitral Balloon Valvotomy",
+          "Aortic Balloon Valvotomy",
+          "Peripheral Angioplasty",
+          "Renal Artery Angioplasty",
+          "Carotid Artery Stenting",
+          "Transcatheter Aortic Valve Implantation (TAVI/TAVR)",
+          "Transcatheter Mitral Valve Repair (MitraClip)",
+        ],
+      },
+      {
+        name: "Cardiac Surgeries",
+        care: "Surgical",
+        procedures: [
+          "Coronary Artery Bypass Grafting (CABG)",
+          "Off-Pump CABG",
+          "On-Pump CABG",
+          "Minimally Invasive Cardiac Surgery (MICS)",
+          "Valve Replacement Surgery",
+          "Mitral Valve Repair",
+          "Aortic Valve Replacement",
+          "Double Valve Replacement",
+          "Triple Valve Replacement",
+          "Heart Valve Repair",
+          "Aortic Aneurysm Repair",
+          "Aortic Dissection Surgery",
+          "Congenital Heart Defect Repair",
+          "Atrial Septal Defect (ASD) Closure",
+          "Ventricular Septal Defect (VSD) Closure",
+          "Tetralogy of Fallot Repair",
+          "Minimally Invasive Heart Surgery",
+        ],
+      },
+    ],
+  },
+  {
+    id: "electrophysiology",
+    name: "Electrophysiology and Device Implantation",
+    short: "Electrophysiology",
+    blurb: "Pacemakers, defibrillators and ablation for heart-rhythm problems.",
+    care: "Surgical",
+    procedures: [
+      "Permanent Pacemaker Implantation",
+      "Dual-Chamber Pacemaker",
+      "Biventricular Pacemaker",
+      "Implantable Cardioverter Defibrillator (ICD)",
+      "Cardiac Resynchronization Therapy (CRT)",
+      "Catheter Ablation for Arrhythmias",
+      "Radiofrequency Ablation",
+      "Cryoablation",
+      "Atrial Fibrillation Ablation",
+      "AV Node Ablation",
+      "Left Atrial Appendage Closure (LAAC)",
+    ],
+  },
+  {
+    id: "gastroenterology",
+    name: "Gastroenterology Procedures",
+    short: "Gastroenterology",
+    blurb: "Endoscopy, liver care and digestive surgery, from diagnosis through to treatment.",
+    care: "Medical",
+    groups: [
+      {
+        name: "Diagnostic Gastroenterology Procedures",
+        care: "Medical",
+        procedures: [
+          "Upper GI Endoscopy (UGIE)",
+          "Gastroscopy",
+          "Colonoscopy",
+          "Flexible Sigmoidoscopy",
+          "Capsule Endoscopy",
+          "Double Balloon Enteroscopy",
+          "Endoscopic Ultrasound (EUS)",
+          "Endoscopic Biopsy",
+          "Liver Biopsy",
+          "FibroScan (Liver Elastography)",
+          "H. pylori Testing",
+          "24-Hour Esophageal pH Monitoring",
+          "Esophageal Manometry",
+          "Anorectal Manometry",
+          "Breath Tests for Gastrointestinal Disorders",
+          "Hydrogen Breath Test",
+          "Urea Breath Test",
+        ],
+      },
+      {
+        name: "Therapeutic Endoscopy Procedures",
+        care: "Medical",
+        procedures: [
+          "Endoscopic Retrograde Cholangiopancreatography (ERCP)",
+          "Endoscopic Sphincterotomy",
+          "Common Bile Duct Stone Removal",
+          "Biliary Stenting",
+          "Pancreatic Duct Stenting",
+          "Endoscopic Variceal Band Ligation",
+          "Sclerotherapy for Esophageal Varices",
+          "Endoscopic Hemostasis for GI Bleeding",
+          "Polypectomy",
+          "Endoscopic Mucosal Resection (EMR)",
+          "Endoscopic Submucosal Dissection (ESD)",
+          "Foreign Body Removal",
+          "Esophageal Dilatation",
+          "Pneumatic Dilatation for Achalasia",
+          "Peroral Endoscopic Myotomy (POEM)",
+          "Endoscopic Gastrostomy (PEG)",
+          "Endoscopic Balloon Dilatation",
+          "Endoscopic Stent Placement",
+        ],
+      },
+      {
+        name: "Advanced Therapeutic Endoscopy",
+        care: "Medical",
+        procedures: [
+          "EUS-Guided Fine Needle Aspiration (EUS-FNA)",
+          "EUS-Guided Fine Needle Biopsy (EUS-FNB)",
+          "EUS-Guided Biliary Drainage",
+          "EUS-Guided Pancreatic Drainage",
+          "EUS-Guided Cyst Drainage",
+          "Endoscopic Necrosectomy",
+          "Endoscopic Full-Thickness Resection",
+          "Radiofrequency Ablation for Barrett's Esophagus",
+          "Endoscopic Suturing",
+          "Endoscopic Sleeve Gastroplasty",
+        ],
+      },
+      {
+        name: "Hepatology and Liver Procedures",
+        care: "Medical",
+        procedures: [
+          "Percutaneous Liver Biopsy",
+          "Transjugular Liver Biopsy",
+          "FibroScan",
+          "Therapeutic Paracentesis",
+          "Ascitic Fluid Drainage",
+          "Transjugular Intrahepatic Portosystemic Shunt (TIPS)",
+          "Liver Tumor Ablation",
+          "Radiofrequency Ablation (RFA) of Liver Tumors",
+          "Microwave Ablation of Liver Tumors",
+          "Transarterial Chemoembolization (TACE)",
+          "Transarterial Radioembolization (TARE)",
+          "Liver Transplantation",
+          "Living Donor Liver Transplantation",
+          "Deceased Donor Liver Transplantation",
+        ],
+      },
+      {
+        name: "Gastrointestinal and Colorectal Surgery",
+        care: "Surgical",
+        procedures: [
+          "Laparoscopic Cholecystectomy",
+          "Laparoscopic Appendectomy",
+          "Hernia Repair",
+          "Bariatric Surgery",
+          "Sleeve Gastrectomy",
+          "Roux-en-Y Gastric Bypass",
+          "Whipple Procedure",
+          "Pancreatic Resection",
+          "Colectomy",
+          "Right Hemicolectomy",
+          "Left Hemicolectomy",
+          "Anterior Resection",
+          "Abdominoperineal Resection",
+          "Rectal Cancer Surgery",
+          "Small Bowel Resection",
+          "Intestinal Obstruction Surgery",
+          "Surgery for Crohn's Disease",
+          "Surgery for Ulcerative Colitis",
+          "Hemorrhoidectomy",
+          "Fistula Surgery",
+          "Fissure Surgery",
+        ],
+      },
     ],
   },
 ];

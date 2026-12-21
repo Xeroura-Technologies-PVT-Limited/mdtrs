@@ -217,9 +217,13 @@ delete from public.doctor_patient_assignments
 where doctor_id = '<doctor-user-id>'::uuid and patient_id = '<patient-user-id>'::uuid;
 ```
 
-## Enquiry form
+## Schedule a call
 
-The form (modal and `/contact`) submits to `POST /api/enquiry`. To receive enquiries in Supabase, configure the server key and have the care team review `public.treatment_enquiries` in Studio. To enable email delivery, configure Resend with a verified sender. [Resend](https://resend.com)
+The form (modal and `/contact`) books a one-hour call and submits to `POST /api/enquiry`. Available times come from `GET /api/booking/slots`. The server checks the Medtours Google Calendar, creates a Calendar event with a Google Meet link, and stores the booking in `public.treatment_enquiries`. To receive the case details in Supabase, configure the server key. To enable email delivery, configure Resend with a verified sender. [Resend](https://resend.com)
+
+A portal administrator reviews those calls at `/admin/bookings`: upcoming and past times, guest details, an Add to Google Calendar link and any attached reports. The same events also appear on the clinic Google Calendar.
+
+Clinic hours are 09:00 to 21:00 India time, every day. Visitors pick any future date on a calendar and see those slots in their own time zone. More than one person can book the same hour.
 
 Set these environment variables (see `.env.example`):
 
@@ -228,6 +232,10 @@ RESEND_API_KEY=...
 ENQUIRY_TO=drravitejabuddha@gmail.com
 ENQUIRY_FROM="Medtours <enquiries@medtoursin.com>"   # needs a verified domain in Resend
 NEXT_PUBLIC_SITE_URL=https://medtoursin.com
+GOOGLE_CALENDAR_CLIENT_ID=...
+GOOGLE_CALENDAR_CLIENT_SECRET=...
+GOOGLE_CALENDAR_REFRESH_TOKEN=...
+GOOGLE_CALENDAR_ID=primary
 ```
 
 With both channels unavailable, the form returns HTTP 503. Recipient addresses and API keys belong in server-side environment variables.

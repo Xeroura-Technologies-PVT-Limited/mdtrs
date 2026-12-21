@@ -60,8 +60,8 @@ export function EnquiryModal() {
       onClick={event => { if (event.target === event.currentTarget) close(); }}>
       {enquiry && <div className="sheet" key={enquiry.visit}>
         <button className="x" type="button" onClick={close}>Close</button>
-        <p className="eyebrow gap">Treatment quote</p>
-        <h3 id="enqTitle">Tell us what you need</h3>
+        <p className="eyebrow gap">Schedule a call</p>
+        <h3 id="enqTitle">Book a one-hour call</h3>
         {enquiry.procedure && <p className="enq-proc"><span>Enquiring about</span>{enquiry.procedure}</p>}
         <EnquiryForm idPrefix="m" defaultRole={enquiry.role} defaultCare={enquiry.care}
           defaultMessage={enquiry.procedure ? `I would like to know more about ${enquiry.procedure}.\n\n` : undefined} onDone={close} />

@@ -422,3 +422,48 @@ test("administrators assign and remove patients for approved doctors only", asyn
   await db.query(setAssignment, [second, fifth, false]);
   assert.deepEqual((await db.query(listPatients, [second, "", true, 10, 0])).rows, []);
 });
+
+const listBookings = "select id, name, email, slot_start::text, meet_url, report_names from public.admin_list_call_bookings($1, $2, $3)";
+const bookingReports = "select public.admin_call_booking_reports($1)";
+
+test("administrators can list scheduled calls and download reports while other accounts cannot", async () => {
+  await addUser(first, { full_name: "Admin" });
+  await addUser(second, { full_name: "Patient" });
+  await db.query("insert into private.portal_admins values ($1)", [first]);
+  const upcoming = "b".repeat(64);
+  const past = "c".repeat(64);
+  const reports = [{ filename: "scan.pdf", content: "cGRm" }];
+  await db.exec("set local role service_role");
+  await db.query(`insert into public.treatment_enquiries
+    (id, role, name, country, phone, email, care, message, consent, reports, slot_start, slot_end, visitor_timezone, meet_url)
+    values
+      ($1, 'patient', 'Asha', 'Kenya', '254700000000', 'asha@example.test', 'Dental', 'Needs a review', true, $3,
+        now() + interval '1 day', now() + interval '1 day 1 hour', 'Africa/Nairobi', 'https://meet.google.com/aaa-bbbb-ccc'),
+      ($2, 'attender', 'Bala', 'India', '919000000000', 'bala@example.test', '', '', true, '[]',
+        now() - interval '2 day', now() - interval '2 day' + interval '1 hour', 'Asia/Kolkata', 'https://meet.google.com/ddd-eeee-fff')`,
+    [upcoming, past, JSON.stringify(reports)]);
+
+  for (const roleName of ["anon", "authenticated"]) {
+    await db.exec("reset role; set local role " + roleName);
+    await expectError(() => db.query(listBookings, ["upcoming", 10, 0]), "42501");
+    await expectError(() => db.query(bookingReports, [upcoming]), "42501");
+    await expectError(() => db.query("select id from public.treatment_enquiries"), "42501");
+  }
+  await asUser(second);
+  await expectError(() => db.query(listBookings, ["upcoming", 10, 0]), "42501");
+  await expectError(() => db.query(bookingReports, [upcoming]), "42501");
+
+  await asUser(first);
+  const upcomingRows = (await db.query(listBookings, ["upcoming", 10, 0])).rows;
+  const pastRows = (await db.query(listBookings, ["past", 10, 0])).rows;
+  assert.deepEqual(upcomingRows.map(row => [row.id, row.name, row.email, row.meet_url, row.report_names]),
+    [[upcoming, "Asha", "asha@example.test", "https://meet.google.com/aaa-bbbb-ccc", ["scan.pdf"]]]);
+  assert.deepEqual(pastRows.map(row => [row.id, row.name]), [[past, "Bala"]]);
+  assert.deepEqual(await scalar(bookingReports, [upcoming]), reports);
+  await expectError(() => db.query("select id from public.treatment_enquiries"), "42501");
+  for (const params of [["soon", 10, 0], ["upcoming", 0, 0], ["upcoming", 10, -1], [null, 10, 0]]) {
+    await expectError(() => db.query(listBookings, params), "22023");
+  }
+  await expectError(() => db.query(bookingReports, ["not-a-booking"]), "22023");
+  await expectError(() => db.query(bookingReports, ["d".repeat(64)]), "P0002");
+});

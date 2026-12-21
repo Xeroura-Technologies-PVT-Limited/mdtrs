@@ -35,7 +35,7 @@ export function Hero() {
             </h1>
             <p className="atlas-lead">World-class Indian hospitals, joined to thoughtful hospitality, for guests and the companions who travel with them.</p>
             <div className="hero-cta">
-              <button className="btn btn-solid" data-open="enquire" type="button">Get a Treatment Quote <span aria-hidden="true">↗</span></button>
+              <button className="btn btn-solid" data-open="enquire" type="button">Schedule a call <span aria-hidden="true">↗</span></button>
               <a className="journey-link" href="#journeys">Plan Your Medical Journey <span aria-hidden="true">↓</span></a>
             </div>
           </div>

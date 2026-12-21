@@ -1,9 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import { attachmentError, careOptions, maxAttachmentBytes, maxAttachmentMiB } from "./enquiry.mjs";
+import { availableSlots, findSlot, formatSlot, isMonthKey, isValidTimeZone, slotsForVisitorMonth, CLINIC_TIMEZONE } from "./booking.mjs";
+import { calendarConfigured, calendarMocked, createCallEvent, deleteCallEvent } from "./google-calendar.mjs";
 import { getEnquiryRecipients, getResendOrigin } from "./server/environment.mjs";
 
 const maxRequestBytes = maxAttachmentBytes + 128 * 1024;
-const fieldLimits = { role: 20, name: 120, country: 80, phone: 40, email: 160, care: 60, message: 4000, consent: 3 };
+const fieldLimits = { role: 20, name: 120, country: 80, phone: 40, email: 160, care: 60, message: 4000, consent: 3, slotStart: 40, timezone: 80 };
 const emailPattern = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/u;
 const response = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -40,7 +42,7 @@ async function readForm(request) {
     const body = Buffer.concat(chunks, size);
     if (multipart) {
       const boundary = /;\s*boundary=(?:"([^"]+)"|([^;\s]+))/i.exec(contentType);
-      const token = boundary?.[1] ?? boundary?.[2];
+      const token = boundary?.[1] ?? boundary?.[2] ?? "";
       if (!token || token.length > 70) throw new InvalidEnquiry("We couldn't read the form.", 400);
       // Limit parsed parts even when many small files fit within the byte limit.
       const delimiter = Buffer.from("\r\n--" + token);
@@ -77,9 +79,13 @@ function readDetails(form) {
   if (!/^[+\d\s().-]+$/.test(details.phone) || !/^\d{6,20}$/.test(details.phone.replace(/\D/g, ""))) {
     throw new InvalidEnquiry("Enter a valid phone or WhatsApp number with its country code.");
   }
-  if (details.email && !emailPattern.test(details.email)) throw new InvalidEnquiry("Enter a valid email address.");
+  if (!details.email || !emailPattern.test(details.email)) throw new InvalidEnquiry("Enter a valid email address so we can send the Google Meet invite.");
   if (details.care && !careOptions.includes(details.care)) throw new InvalidEnquiry("Choose one of the listed care options.");
   if (details.consent !== "yes") throw new InvalidEnquiry("Please tick the consent box so we can contact you.");
+  if (!details.slotStart || Number.isNaN(new Date(details.slotStart).getTime())) throw new InvalidEnquiry("Choose a one-hour call time.");
+  details.slotStart = new Date(details.slotStart).toISOString();
+  details.timezone = details.timezone || "Asia/Kolkata";
+  if (!isValidTimeZone(details.timezone)) throw new InvalidEnquiry("Choose a valid time zone.");
   return { ...details, consent: true };
 }
 
@@ -112,61 +118,137 @@ async function readReports(form) {
   }));
 }
 
+function dbHeaders(dbKey, extra = {}) {
+  const headers = { apikey: dbKey, ...extra };
+  if (!dbKey.startsWith("sb_secret_")) headers.Authorization = "Bearer " + dbKey;
+  return headers;
+}
+
 async function post(channel, url, headers, payload, send) {
   let status;
   try {
     const result = await send(url, { method: "POST", headers: { ...headers, "Content-Type": "application/json" },
       body: JSON.stringify(payload), signal: AbortSignal.timeout(12000), cache: "no-store", redirect: "error" });
-    if (result.ok) return true;
+    if (result.ok) return { ok: true, status: result.status };
     status = result.status;
   } catch {
     status = "unreachable";
   }
-  // Provider bodies and exception messages may contain submitted health information.
   console.warn(JSON.stringify({ event: "enquiry_delivery_failed", channel, status }));
-  return false;
+  return { ok: false, status };
+}
+
+async function loadExisting(url, dbKey, id, send) {
+  try {
+    const result = await send(new URL("/rest/v1/treatment_enquiries?id=eq." + id + "&select=id,meet_url,slot_start,calendar_event_id", url), {
+      headers: dbHeaders(dbKey), signal: AbortSignal.timeout(12000), cache: "no-store", redirect: "error",
+    });
+    if (!result.ok) return null;
+    const rows = await result.json();
+    return Array.isArray(rows) ? rows[0] || null : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function listOpenSlots(env = process.env, _send = fetch, now = new Date(), query = {}) {
+  void _send;
+  if (!calendarConfigured(env) && !calendarMocked(env) && env.APP_ENV !== "development" && env.NODE_ENV === "production") {
+    throw new InvalidEnquiry("Call booking is temporarily unavailable.", 503);
+  }
+  if (query.month) {
+    if (!isMonthKey(query.month)) throw new InvalidEnquiry("Choose a valid month.", 422);
+    const timeZone = query.timeZone && isValidTimeZone(query.timeZone) ? query.timeZone : CLINIC_TIMEZONE;
+    return slotsForVisitorMonth(query.month, timeZone, now);
+  }
+  return availableSlots(now);
 }
 
 /** @param {Request} request */
 export async function receiveEnquiry(request, env = process.env, send = fetch) {
+  let createdEvent = "";
   try {
     const form = await readForm(request);
     const details = readDetails(form);
     const reports = await readReports(form);
     const submission = request.headers.get("Idempotency-Key") ?? randomUUID();
     if (!/^[a-z\d-]{1,96}$/i.test(submission)) throw new InvalidEnquiry("Please submit your enquiry again.");
-    // Include the payload so edited forms are saved independently from network retries.
     const id = createHash("sha256").update(submission).update(JSON.stringify([details, reports])).digest("hex");
     const dbKey = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
     const url = env.NEXT_PUBLIC_SUPABASE_URL;
     const recipients = getEnquiryRecipients(env.ENQUIRY_TO);
     const emailReady = env.RESEND_API_KEY && env.ENQUIRY_FROM && recipients.length;
     const dbReady = Boolean(dbKey && url);
-    if (!dbReady && !emailReady) return response({ error: "Online enquiries are temporarily unavailable." }, 503);
+    if (!dbReady && !emailReady) return response({ error: "Online booking is temporarily unavailable." }, 503);
+    if (!calendarConfigured(env) && !calendarMocked(env)) {
+      return response({ error: "Call booking is temporarily unavailable." }, 503);
+    }
 
     if (dbReady) {
-      const headers = { apikey: dbKey, Prefer: "resolution=ignore-duplicates,return=minimal" };
-      // Modern Supabase secret keys use apikey alone. Legacy service role keys are JWTs.
-      if (!dbKey.startsWith("sb_secret_")) headers.Authorization = "Bearer " + dbKey;
-      const saved = await post("database", new URL("/rest/v1/treatment_enquiries?on_conflict=id", url), headers, { id, ...details, reports }, send);
-      if (!saved) return response({ error: "We couldn't save your enquiry just now. Please try again." }, 503);
+      const existing = await loadExisting(url, dbKey, id, send);
+      if (existing?.meet_url) {
+        return response({ ok: true, saved: true, delivered: false, meetUrl: existing.meet_url, slotStart: existing.slot_start });
+      }
+    }
+
+    const slot = findSlot(details.slotStart);
+    if (!slot) throw new InvalidEnquiry("That time is no longer available. Choose another one-hour slot.", 409);
+
+    const booking = {
+      id, ...details, slotStart: slot.start, slotEnd: slot.end,
+    };
+    let meet;
+    try {
+      meet = await createCallEvent(env, send, booking);
+      createdEvent = meet.eventId;
+    } catch {
+      console.warn(JSON.stringify({ event: "calendar_booking_failed" }));
+      return response({ error: "We couldn't reserve that time on the calendar just now. Please try again." }, 503);
+    }
+
+    const record = {
+      id, role: details.role, name: details.name, country: details.country, phone: details.phone,
+      email: details.email, care: details.care, message: details.message, consent: true, reports,
+      slot_start: slot.start, slot_end: slot.end, visitor_timezone: details.timezone,
+      meet_url: meet.meetUrl, calendar_event_id: meet.eventId,
+    };
+
+    if (dbReady) {
+      const saved = await post("database", new URL("/rest/v1/treatment_enquiries?on_conflict=id", url), dbHeaders(dbKey, { Prefer: "resolution=ignore-duplicates,return=minimal" }), record, send);
+      if (!saved.ok) {
+        await deleteCallEvent(env, send, createdEvent);
+        createdEvent = "";
+        return response({ error: "We couldn't save your booking just now. Please try again." }, 503);
+      }
     }
     let delivered = false;
     if (emailReady) {
       const text = [
-        "New treatment enquiry", "Enquirer: " + details.role, "Name: " + details.name, "Country: " + details.country,
-        "Phone / WhatsApp: " + details.phone, "Email: " + (details.email || "—"), "Care needed: " + (details.care || "—"),
+        "New scheduled call", "Enquirer: " + details.role, "Name: " + details.name, "Country: " + details.country,
+        "Phone / WhatsApp: " + details.phone, "Email: " + details.email, "Care needed: " + (details.care || "—"),
+        "Call time: " + formatSlot(slot.start, details.timezone) + " / " + formatSlot(slot.start),
+        "Google Meet: " + meet.meetUrl,
         "", "About the condition", details.message || "—",
       ].join("\n");
-      delivered = await post("email", getResendOrigin(env) + "/emails", { Authorization: "Bearer " + env.RESEND_API_KEY, "Idempotency-Key": id }, {
-        from: env.ENQUIRY_FROM, to: recipients, reply_to: details.email || undefined,
-        subject: "New Medtours treatment enquiry", text, attachments: reports,
-      }, send);
-      if (!delivered && !dbReady) return response({ error: "We couldn't send your enquiry just now. Please try again." }, 502);
+      delivered = (await post("email", getResendOrigin(env) + "/emails", { Authorization: "Bearer " + env.RESEND_API_KEY, "Idempotency-Key": id }, {
+        from: env.ENQUIRY_FROM, to: recipients, reply_to: details.email,
+        subject: "New Medtours scheduled call", text, attachments: reports,
+      }, send)).ok;
+      if (!delivered && !dbReady) {
+        await deleteCallEvent(env, send, createdEvent);
+        return response({ error: "We couldn't send your booking just now. Please try again." }, 502);
+      }
     }
-    return response({ ok: true, saved: dbReady, delivered });
+    return response({
+      ok: true, saved: dbReady, delivered, meetUrl: meet.meetUrl, slotStart: slot.start,
+      slotLabel: formatSlot(slot.start, details.timezone),
+    });
   } catch (error) {
+    if (createdEvent) await deleteCallEvent(env, send, createdEvent);
     if (error instanceof InvalidEnquiry) return response({ error: error.message }, error.status);
-    return response({ error: "We couldn't receive your enquiry just now." }, 500);
+    if (error instanceof Error && error.message.startsWith("calendar_")) {
+      return response({ error: "Call booking is temporarily unavailable." }, 503);
+    }
+    return response({ error: "We couldn't receive your booking just now." }, 500);
   }
 }

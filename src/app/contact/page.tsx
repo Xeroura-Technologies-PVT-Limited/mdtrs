@@ -7,7 +7,7 @@ import { EnquiryForm } from "@/components/site/EnquiryForm";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Send your reports for a doctor-reviewed plan and an itemised estimate, or call or WhatsApp the Medtours team.",
+  description: "Schedule a one-hour call with the Medtours team, send your reports, or reach us on WhatsApp.",
   alternates: { canonical: "/contact" },
 };
 
@@ -18,7 +18,7 @@ export default function ContactPage() {
         crumbs={[{ href: "/contact", label: "Contact" }]}
         eyebrow="Talk to us"
         title={<>Start with <em>your</em> reports</>}
-        lead="Tell us what you need and attach any reports you have. A doctor on our team reviews them and replies with hospital options and an itemised estimate, usually within 48 hours."
+        lead="Choose a one-hour call, tell us what you need and attach any reports you have. A coordinator joins you on Google Meet, and a doctor reviews your reports."
         photo={{ src: "/editorial/share-reports.webp", srcSet: "/editorial/share-reports-768.webp 768w, /editorial/share-reports.webp 1536w", width: 1536, height: 1024, alt: "Hands holding scan reports beside a laptop, ready to send them." }}
       ><SiteLink className="btn btn-ghost" href="#contact-form">Write to the team <span aria-hidden="true">↓</span></SiteLink></PageHero>
       <section className="band b-white pad">
@@ -57,8 +57,8 @@ export default function ContactPage() {
             </div>
           </div>
           <div className="form-card" id="contact-form" tabIndex={-1} data-reveal="">
-            <p className="eyebrow" style={{ marginBottom: 12 }}>Treatment quote</p>
-            <h2 className="form-title">Tell us what you need</h2>
+            <p className="eyebrow" style={{ marginBottom: 12 }}>Schedule a call</p>
+            <h2 className="form-title">Book a one-hour call</h2>
             <EnquiryForm idPrefix="c" />
           </div>
         </div>

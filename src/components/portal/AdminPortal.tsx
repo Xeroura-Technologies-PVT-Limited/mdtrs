@@ -7,6 +7,7 @@ import { SiteLink } from "@/components/site/SiteLink";
 import { carePhotos } from "@/lib/care-photos";
 import { usePortalSession } from "./PortalSession";
 import { AdminAssignments } from "./AdminAssignments";
+import { AdminBookings } from "./AdminBookings";
 import { readRpc, usePortalRead } from "./workspace-data";
 import access from "./access.module.css";
 import workspace from "./workspace.module.css";
@@ -27,6 +28,7 @@ const pageSize = 8;
 const adminTabs = [
   { section: "applications", href: "/admin", label: "Doctor applications" },
   { section: "assignments", href: "/admin/assignments", label: "Assign patients" },
+  { section: "bookings", href: "/admin/bookings", label: "Bookings" },
 ] as const;
 type AdminSection = (typeof adminTabs)[number]["section"];
 
@@ -68,7 +70,9 @@ export function AdminPortal({ login = false, section = "applications" }: { login
       </nav>
       {section === "assignments"
         ? <AdminAssignments key={user.id} client={client} />
-        : <ApplicationQueue key={user.id} client={client} adminId={user.id} />}
+        : section === "bookings"
+          ? <AdminBookings key={user.id} client={client} />
+          : <ApplicationQueue key={user.id} client={client} adminId={user.id} />}
     </>;
   }
   return <div className={access.page}><div className={access.wrap}>{content}</div></div>;

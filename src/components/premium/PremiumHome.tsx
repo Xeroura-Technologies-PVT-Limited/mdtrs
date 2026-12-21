@@ -364,7 +364,7 @@ export function PremiumHome() {
           </h2>
           <div className="pm-close-row">
             <button type="button" className="pm-orb" data-open="enquire" data-magnetic="0.35">
-              <span>Get a<br />Treatment Quote</span>
+              <span>Schedule<br />a call</span>
             </button>
             <figure className="pm-close-media">
               <img src="/editorial/share-reports.webp" alt="Hands holding scan reports beside a laptop, ready to share them" width={1536} height={1024} loading="lazy" decoding="async" />

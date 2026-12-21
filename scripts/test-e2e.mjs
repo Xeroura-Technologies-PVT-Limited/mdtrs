@@ -259,16 +259,23 @@ async function main() {
     await contact.locator("[name=message]").fill("Local E2E enquiry " + run);
     await contact.locator("[name=files]").setInputFiles(fakeReport);
     await contact.locator("[name=consent]").check();
+    await contact.locator(".slot").first().click();
     const invalid = await contact.evaluate(form => Array.from(form.elements)
       .filter(field => field.validity && !field.validity.valid).map(field => field.name));
     assert.deepEqual(invalid, [], "The completed enquiry contains invalid fields.");
     const [receipt] = await Promise.all([patientPage.waitForResponse(res => new URL(res.url()).pathname === "/api/enquiry"),
-      contact.getByRole("button", { name: "Get a Treatment Quote" }).click()]);
+      contact.getByRole("button", { name: "Schedule a call" }).click()]);
     assert.equal(receipt.status(), 200);
-    assert.deepEqual(await receipt.json(), { ok: true, saved: true, delivered: false });
+    const receiptBody = await receipt.json();
+    assert.equal(receiptBody.ok, true);
+    assert.equal(receiptBody.saved, true);
+    assert.equal(receiptBody.delivered, false);
+    assert.match(receiptBody.meetUrl, /^https:\/\/meet\.google\.com\//);
     await patientPage.getByRole("heading", { name: "Thank you", exact: true }).waitFor();
-    const enquiry = await must(admin.from("treatment_enquiries").select("consent,reports").eq("email", patient.email).single(), "Enquiry persistence");
+    const enquiry = await must(admin.from("treatment_enquiries").select("consent,reports,meet_url,slot_start").eq("email", patient.email).single(), "Enquiry persistence");
     assert.equal(enquiry.consent, true);
+    assert.ok(enquiry.slot_start);
+    assert.match(enquiry.meet_url, /^https:\/\/meet\.google\.com\//);
     assert.deepEqual(enquiry.reports, [{ filename: reportName, content: fileContents.toString("base64") }]);
     await patientPage.goto("/register/doctor");
     await patientPage.getByLabel("Medical licensing authority").fill("Second synthetic authority");

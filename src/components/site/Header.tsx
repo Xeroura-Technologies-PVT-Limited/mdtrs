@@ -22,10 +22,10 @@ export function Header() {
   const accountLabel = account.name || account.user?.email || "My account";
   const role = account.user && !account.isAdmin ? account.role : null;
   const portal = account.isAdmin ? adminPortalLink : role ? { href: `/portal/${role}`, label: role === "doctor" ? "Doctor portal" : "Patient portal" } : null;
-  const roleLinks = role ? roleSiteNavigation(role) : [];
-  const otherPages = role ? sitePages.filter(page => !roleLinks.some(link => link.href === page.href)) : GUIDE_LINKS;
+  const roleLinks = role ? roleSiteNavigation(role).filter(link => link.href !== "/treatments") : [];
+  const otherPages = role ? sitePages.filter(page => page.href !== "/treatments" && !roleLinks.some(link => link.href === page.href)) : GUIDE_LINKS;
   const groups = role ? [
-    { title: role === "doctor" ? "Doctor resources" : "Patient resources", links: roleLinks.slice(3) },
+    { title: role === "doctor" ? "Doctor resources" : "Patient resources", links: roleLinks.slice(2) },
     { title: "Explore Medtours", links: otherPages },
   ] : guestGroups;
   const mobileLinks: MenuLink[] = portal ? [portal, ...roleLinks] : [home, ...NAV.filter(link => !link.href.includes("#"))];
@@ -221,7 +221,11 @@ export function Header() {
           <LogoLockup animated /><span className="sr-only"> home</span>
         </Link>
         <nav className="desk-nav" aria-label="Main navigation">
-          {portal ? [portal, ...roleLinks.slice(0, 3)].map(plainLink) : <>
+          {portal ? <>
+            {plainLink(portal)}
+            <TreatmentsMenu current={current("/treatments")} onOpenChange={setMegaOpen} />
+            {roleLinks.slice(0, 2).map(plainLink)}
+          </> : <>
             {plainLink(home)}
             <TreatmentsMenu current={current(NAV[0].href)} onOpenChange={setMegaOpen} />
           </>}
@@ -254,7 +258,7 @@ export function Header() {
             : <Link className="btn hdr-login-link" href="/login/patient" aria-current={pathname.startsWith("/login") || pathname.startsWith("/register") ? "page" : undefined}>Login</Link>}
           {role === "doctor"
             ? <Link className="btn hdr-cta" href="/contact">Contact care team <span aria-hidden="true">↗</span></Link>
-            : <button className="btn hdr-cta" type="button" data-open="enquire">Get a Treatment Quote <span aria-hidden="true">↗</span></button>}
+            : <button className="btn hdr-cta" type="button" data-open="enquire">Schedule a call <span aria-hidden="true">↗</span></button>}
           <button className="menu-btn" type="button" aria-label={open ? "Close" : "Menu"} aria-expanded={open} aria-controls="mobile-menu" ref={trigger}
             onClick={() => open ? closeMenu() : setOpen(true)}>
             <span>{open ? "Close" : "Menu"}</span><span className="burger" aria-hidden="true" />
@@ -266,7 +270,7 @@ export function Header() {
         <div className="wrap">
           <nav aria-label="Mobile navigation">
             {mobileLinks.map(({href,label,kicker}) => <Link href={href} key={href} aria-current={current(href)} prefetch={open ? null : false} onClick={closeMenu}>{label}{kicker && <span>{kicker}</span>}</Link>)}
-            {!role && <TreatmentsMobile prefetch={open} />}
+            <TreatmentsMobile prefetch={open} />
             <div className="mobile-guides"><p className="mono">{role ? "Explore Medtours" : "Explore our guides"}</p>
               {otherPages.map(({href,label}) => <Link href={href} key={href} aria-current={current(href)} prefetch={open ? null : false} onClick={closeMenu}>{label}<span aria-hidden="true">↗</span></Link>)}
             </div>
@@ -274,7 +278,7 @@ export function Header() {
           <div className="menu-contact">
             {role === "doctor"
               ? <Link className="btn" href="/contact" prefetch={open ? null : false} onClick={closeMenu}>Contact care team</Link>
-              : <button className="btn" data-open="enquire" type="button">Get a Treatment Quote</button>}
+              : <button className="btn" data-open="enquire" type="button">Schedule a call</button>}
             <a href={SITE.phoneHref}>{SITE.phone}</a>
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
           </div>

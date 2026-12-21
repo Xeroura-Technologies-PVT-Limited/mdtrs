@@ -36,7 +36,7 @@ export default async function TreatmentPage({ params }: { params: Params }) {
         lead={t.summary}
         photo={t.photo}
       >
-        <button className="btn btn-solid" data-open="enquire" data-care={t.name} type="button">Get a Treatment Quote</button>
+        <button className="btn btn-solid" data-open="enquire" data-care={t.name} type="button">Schedule a call</button>
         <SiteAccountLink doctor="patients" patient="intake" />
       </PageHero>
 

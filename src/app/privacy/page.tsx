@@ -22,13 +22,15 @@ export default function PrivacyPage() {
             <h2>What we collect</h2>
             <ul>
               <li>Contact details: your name, country, phone or WhatsApp number and email address.</li>
+              <li>The one-hour call time you choose, your time zone, and the Google Meet link created for that call.</li>
               <li>Health information you choose to share: a description of your condition and any medical reports you attach.</li>
               <li>If you apply for a doctor account, we collect the name on your medical registration, your licensing authority and your registration number.</li>
               <li>Travel details we need to arrange your visit, such as passport details for visa letters, collected only once you decide to go ahead.</li>
             </ul>
             <h2>How we use it</h2>
             <ul>
-              <li>To review your case and prepare treatment options and an estimate.</li>
+              <li>To schedule a call, create a Google Calendar event with a Google Meet link, and review your case.</li>
+              <li>To prepare treatment options and an estimate.</li>
               <li>To share your reports with the hospitals and specialists we suggest, so they can advise on your treatment.</li>
               <li>To arrange visas, travel, accommodation and follow-up care that you ask us to arrange.</li>
               <li>To verify professional registration and decide whether to grant access to the doctor portal.</li>
@@ -44,7 +46,8 @@ export default function PrivacyPage() {
             <p>We store doctor applications and their review status in Supabase. The applicant can see their own application status, and authorised administrators can review the registration details.</p>
             <h2>Who we share it with</h2>
             <p>
-              Treatment enquiries and attachments may be stored in Supabase, delivered to the care team by email through Resend, or both.
+              Call bookings and attachments may be stored in Supabase, delivered to the care team by email through Resend, or both.
+              The chosen time, your name and email, and a short case summary are also placed on the Medtours Google Calendar so the Google Meet invite can be sent.
               Your information is shared only with the hospitals, doctors and travel providers involved in your care, and with service providers who
               help us run this website and our email, each bound to keep it confidential.
             </p>
