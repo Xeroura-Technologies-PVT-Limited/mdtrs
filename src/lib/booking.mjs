@@ -120,7 +120,10 @@ function calendarStamp(value) {
   return new Date(value).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
 }
 
-/** Google Calendar template link that lets someone save this call to their own calendar. */
+/**
+ * Google Calendar template link that lets someone save this call to their own calendar.
+ * @param {{ title: string, start: string, end?: string, details?: string, location?: string }} event
+ */
 export function googleCalendarUrl({ title, start, end, details = "", location = "" }) {
   const params = new URLSearchParams({
     action: "TEMPLATE",

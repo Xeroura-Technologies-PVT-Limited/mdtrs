@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SITE } from "@/lib/site";
 import { usePortalSession } from "@/components/portal/PortalSession";
 import { attachmentError, careOptions, maxAttachmentMiB, reportAccept } from "@/lib/enquiry.mjs";
-import { CLINIC_TIMEZONE, formatSlot, googleCalendarUrl, groupSlotsByDate, visitorMonthKey } from "@/lib/booking.mjs";
+import { CLINIC_TIMEZONE, formatSlot, googleCalendarUrl, groupSlotsByDate, slotEndIso, visitorMonthKey } from "@/lib/booking.mjs";
 import { BookingCalendar } from "./BookingCalendar";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -141,6 +141,7 @@ function QuoteForm({
           <p><a href={googleCalendarUrl({
             title: "Medtours call",
             start: booked.slotStart,
+            end: slotEndIso(booked.slotStart),
             details: booked.meetUrl ? "Google Meet: " + booked.meetUrl : "",
             location: booked.meetUrl || "",
           })} target="_blank" rel="noopener noreferrer">Add to Google Calendar</a></p>
