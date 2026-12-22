@@ -134,6 +134,10 @@ main:focus { outline: none; }
 .ft-big { font: 400 clamp(2rem,3.6vw,3.3rem)/1.05 var(--f-display); letter-spacing: -.03em; color: var(--apricot); text-decoration: none; white-space: nowrap; }
 .ft-mail { font-size: 1rem; color: var(--on-dark); text-decoration: none; overflow-wrap: anywhere; }
 .ft-address { max-width: 38ch; margin-top: 4px; color: var(--on-dark); font: normal .8rem/1.5 var(--f-body); }
+.ft-social { display: flex; gap: 8px; margin-top: 6px; }
+.ft-social a { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line-on-dark); border-radius: 50%; color: var(--on-dark); transition: color var(--fast), border-color var(--fast); }
+.ft-social a:hover { color: var(--apricot); border-color: var(--apricot); }
+.ft-social svg { width: 18px; height: 18px; }
 .ft-big, .ft-mail { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .45s var(--ease), color var(--fast); }
 .ft-big:hover, .ft-mail:hover { background-size: 100% 1px; color: var(--apricot); }
 .ft .grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: clamp(24px,4vw,72px); padding-top: clamp(40px,5vw,64px); }
