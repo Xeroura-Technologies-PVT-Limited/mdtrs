@@ -15,6 +15,9 @@ const TEAM = [
     photo: "/team/ravi-teja-buddha.webp",
     width: 1024,
     height: 1024,
+    position: "50% 18%",
+    scale: 1,
+    origin: "50% 20%",
     alt: "Dr Ravi Teja Buddha, founder and CEO of MedTours",
     detail: "A practising interventional pulmonologist in Hyderabad.",
   },
@@ -24,6 +27,9 @@ const TEAM = [
     photo: "/team/samantha-suryadevara.webp",
     width: 768,
     height: 1024,
+    position: "50% 10%",
+    scale: 1.28,
+    origin: "50% 26%",
     alt: "Dr Samantha Suryadevara, co-founder and Director of Healthcare Development",
     detail: "A fellow physician, shaping how clinical care is planned around each guest.",
   },
@@ -33,6 +39,9 @@ const TEAM = [
     photo: "/team/sravan-suryadevara.webp",
     width: 459,
     height: 1024,
+    position: "50% 62%",
+    scale: 1,
+    origin: "50% 30%",
     alt: "Sravan Suryadevara, co-founder and Chief Technology and Operations Officer",
     detail: "Brings a background in robotics, with a focus on technology, precision and seamless systems.",
   },
@@ -79,7 +88,16 @@ export default function AboutPage() {
           <div className="about-team">
             {TEAM.map((person) => (
               <figure className="about-person" key={person.name} data-reveal="">
-                <img src={person.photo} alt={person.alt} width={person.width} height={person.height} loading="lazy" />
+                <div className="about-person-photo">
+                  <img
+                    src={person.photo}
+                    alt={person.alt}
+                    width={person.width}
+                    height={person.height}
+                    loading="lazy"
+                    style={{ objectPosition: person.position, transform: `scale(${person.scale})`, transformOrigin: person.origin }}
+                  />
+                </div>
                 <figcaption>
                   <h3>{person.name}</h3>
                   <p className="about-role">{person.role}</p>
