@@ -20,6 +20,7 @@ export function Footer() {
             <p className="ft-label">Speak to a coordinator</p>
             <a className="ft-big" href={tel}>{SITE.phone}</a>
             <a className="ft-mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            <address className="ft-address">4th floor, Sreshta Marvel, Gachibowli - Miyapur Rd, P Janardhan Reddy Nagar, Gachibowli, Hyderabad, Telangana</address>
           </div>
         </div>
 
