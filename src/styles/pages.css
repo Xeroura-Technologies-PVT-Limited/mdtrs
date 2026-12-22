@@ -175,6 +175,35 @@
 .about-principles .prow .ic { grid-column: 1; grid-row: 1; color: var(--accent); }
 .about-principles .prow h3 { grid-column: 2; }
 .about-principles .prow p { max-width: 55ch; }
+.about-copy { max-width: 72ch; }
+.about-copy h2 { font-size: clamp(36px,4.2vw,68px); }
+.about-copy .lead { margin-top: 19px; }
+.about-team {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: clamp(18px,2.4vw,32px);
+  margin-top: clamp(32px,4vw,56px);
+}
+.about-person { margin: 0; }
+.about-person img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  object-position: center 18%;
+  border-radius: var(--mt-radius, 18px);
+  background: var(--paper-shade);
+}
+.about-person figcaption { padding-top: 16px; }
+.about-person h3 { font-size: clamp(22px,2vw,30px); }
+.about-role { margin-top: 8px; color: var(--accent); font-weight: 600; }
+.about-person figcaption p:last-child { margin-top: 8px; color: var(--muted); }
+.about-promise-line {
+  margin-top: 22px;
+  font: 500 clamp(22px,2.2vw,34px)/1.25 var(--f-display);
+  letter-spacing: -.02em;
+}
 .two-cards { display: grid; gap: 20px; }
 .icard { padding: clamp(20px,2.2vw,34px); border-top: 2px solid var(--accent); background: var(--paper-light); }
 .icard .mono { color: var(--accent); }
@@ -220,6 +249,7 @@
   .tgrid { gap: 40px 20px; }
   .founder-art { max-width: 490px; }
   .founder-art img { aspect-ratio: 1.65; }
+  .about-team { grid-template-columns: minmax(0,1fr); max-width: 420px; }
   .about-principles .prow { grid-template-columns: 27px minmax(0,1fr); gap: 7px 12px; }
   .about-principles .prow p { grid-column: 2; }
   .way { padding-block: 20px; }

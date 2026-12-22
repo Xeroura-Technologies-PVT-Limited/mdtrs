@@ -113,7 +113,7 @@ void main(){
 
 export type GlobeScene = { setProgress(p: number): void; destroy(): void };
 
-export function createGlobeScene(canvas: HTMLCanvasElement, reduced: boolean, onActive?: (index: number) => void): GlobeScene | null {
+export function createGlobeScene(canvas: HTMLCanvasElement, reduced: boolean, onDraw?: (draw: number) => void): GlobeScene | null {
   const gl = createCanvasGL(canvas);
   if (!gl) return null;
   const clay = program(gl, CLAY_VS, CLAY_FS);
@@ -169,7 +169,7 @@ export function createGlobeScene(canvas: HTMLCanvasElement, reduced: boolean, on
     body: hexToRgb("#FBF9F3"), sky: hexToRgb("#FFFFFF"), ground: hexToRgb("#E3EBE3"), rim: hexToRgb("#D9CDA6"),
   };
 
-  const state = { progress: 0, smooth: 0, drag: 0, dragV: 0, dragging: false, lastX: 0, raf: 0, visible: false, t0: performance.now(), last: performance.now(), active: -1 };
+  const state = { progress: 0, smooth: 0, drag: 0, dragV: 0, dragging: false, lastX: 0, raf: 0, visible: false, t0: performance.now(), last: performance.now(), draw: -1 };
 
   const io = new IntersectionObserver(([e]) => {
     state.visible = e.isIntersecting;
@@ -250,10 +250,8 @@ export function createGlobeScene(canvas: HTMLCanvasElement, reduced: boolean, on
     gl!.drawArrays(gl!.POINTS, 0, count);
     gl!.depthMask(true);
 
-    // Report which route is arriving so the city list can follow along.
-    let active = -1;
-    ORIGINS.forEach((_, k) => { if (draw - (k / ORIGINS.length) * 0.58 > 0.02) active = k; });
-    if (active !== state.active) { state.active = active; onActive?.(active); }
+    // Report the same draw progress the arcs use so the place list can light in order.
+    if (draw !== state.draw) { state.draw = draw; onDraw?.(draw); }
     return arcs;
   }
 

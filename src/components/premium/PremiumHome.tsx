@@ -1,10 +1,11 @@
 import { SiteLink as Link } from "@/components/site/SiteLink";
 import { FAQ, SITE, TREATMENTS } from "@/lib/site";
 import { carePhotos } from "@/lib/care-photos";
-import { ORIGINS } from "@/lib/premium/globe-scene";
 import { PremiumMotion } from "./PremiumMotion";
 import { HeroFlow } from "./HeroFlow";
 import { PremiumLoader } from "./PremiumLoader";
+
+const ARRIVAL_PLACES = ["USA", "Singapore", "Dubai", "Muscat", "Nairobi", "Lagos", "London", "Dhaka", "Toronto", "Sydney"];
 
 const Arrow = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="pm-arrow"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -160,10 +161,10 @@ export function PremiumHome() {
               <p className="pm-eyebrow">One destination, every direction</p>
               <h2 id="pm-globe-title">Wherever home is, the route ends <em>at the same door.</em></h2>
               <p className="pm-body">Your coordinator plans the journey from your city to the hospital and back, with your flights, visa and stay arranged around the treatment dates.</p>
-              <ul className="pm-cities" aria-label="Example arrival cities">
-                {ORIGINS.map(o => <li key={o.name} data-city><Plane />{o.name}</li>)}
+              <ul className="pm-cities" aria-label="Example arrival places">
+                {ARRIVAL_PLACES.map(name => <li key={name} data-city><Plane />{name}</li>)}
               </ul>
-              <p className="pm-fine">Cities shown are examples. We plan arrivals from anywhere.</p>
+              <p className="pm-fine">Places shown are examples. We plan arrivals from anywhere.</p>
             </div>
             <div className="pm-globe-art" data-scene-wrap>
               <canvas className="pm-canvas" data-scene="globe" data-cursor="drag" data-cursor-label="Spin" role="img" aria-label="A dotted globe with flight paths from cities around the world arriving in India." />

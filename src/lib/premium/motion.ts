@@ -358,8 +358,12 @@ export function initPremium(root: HTMLElement): () => void {
       try {
 
         if (canvas.dataset.scene === "globe" && !globe) {
-          const cities = Array.from(root.querySelectorAll<HTMLElement>("[data-city]"));
-          globe = createGlobeScene(canvas, reduced, idx => cities.forEach((c, i) => c.toggleAttribute("data-arrived", i <= idx)));
+          globe = createGlobeScene(canvas, reduced, draw => {
+            const cities = Array.from(root.querySelectorAll<HTMLElement>(".pm-cities [data-city]"));
+            let arrived = -1;
+            cities.forEach((_, k) => { if (draw - (k / Math.max(1, cities.length)) * 0.58 > 0.02) arrived = k; });
+            cities.forEach((c, i) => c.toggleAttribute("data-arrived", i <= arrived));
+          });
         }
         canvas.closest("[data-scene-wrap]")?.setAttribute("data-scene-on", "");
         lastY = -1;

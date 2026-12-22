@@ -51,7 +51,6 @@ export function LogoLockup({ animated = false }: { animated?: boolean }) {
       <LogoMark animated={animated} />
       <span>
         <b>medt<i className="logo-o">o</i>urs<span className="logo-tld">.in</span></b>
-        <small>Your family is not left waiting.</small>
       </span>
     </>
   );
