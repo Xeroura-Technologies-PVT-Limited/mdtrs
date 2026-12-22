@@ -68,7 +68,7 @@ export function Footer() {
             <LogoMark animated />
             <span>
               <b>medt<i className="logo-o">o</i>urs<span className="logo-tld">.in</span></b>
-              <small>Your family is not left waiting.</small>
+              <small>{SITE.tagline}.</small>
             </span>
             <span className="sr-only"> home</span>
           </Link>
