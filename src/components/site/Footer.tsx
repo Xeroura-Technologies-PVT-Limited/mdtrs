@@ -21,6 +21,14 @@ export function Footer() {
             <a className="ft-big" href={tel}>{SITE.phone}</a>
             <a className="ft-mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
             <address className="ft-address">4th floor, Sreshta Marvel, Gachibowli - Miyapur Rd, P Janardhan Reddy Nagar, Gachibowli, Hyderabad, Telangana</address>
+            <div className="ft-social" aria-label="Social media">
+              <a href="https://www.facebook.com/profile.php?id=61595139606120" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2v-2c0-.9.3-1.5 1.6-1.5h1.7V3.2c-.3 0-1.3-.2-2.5-.2-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21h3.4Z" /></svg>
+              </a>
+              <a href="https://www.instagram.com/medtours.in/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
+              </a>
+            </div>
           </div>
         </div>
 

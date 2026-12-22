@@ -56,7 +56,7 @@ const personas = {
       { t: "Travel logistics", d: "Visa letters for up to two companions, and flights planned to match the guest's dates.", photo: { src: "/editorial/arrival.webp", alt: "A hospital entrance in warm evening light" } },
       { t: "Accommodation", d: "A stay close to the hospital, chosen for rest, with room to extend if recovery takes longer.", photo: { src: "/editorial/hospitality.webp", alt: "A calm hotel room with warm light and a carved wooden screen" } },
       { t: "Local concierge", d: "Airport pickup, transfers and an interpreter when you need one, arranged by your coordinator.", photo: { src: "/editorial/ink-care.webp", alt: "A bright hospital reception and lobby" } },
-      { t: "Hospitality", d: "Thoughtful comfort around the hospital, so the days between appointments feel calm.", photo: { src: "/editorial/recovery.webp", alt: "A quiet hospital suite with an armchair beside the bed" } },
+      { t: "Activities & experiences", d: "Your family is never left waiting. From heritage visits, food walks, and day trips to stand-up shows and custom local bookings, we arrange experiences around the patient's hospital schedule.", photo: { src: "/editorial/recovery.webp", alt: "A quiet hospital suite with an armchair beside the bed" } },
     ],
   },
 } as const;
